@@ -1,0 +1,10 @@
+{
+  "name": "tibo-reset-promo",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@ffmpeg-installer/ffmpeg": "1.1.0",
+    "@ffprobe-installer/ffprobe": "2.1.2",
+    "@napi-rs/canvas": "1.2.1"
+  }
+}

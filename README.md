@@ -1,0 +1,48 @@
+# Tibo Reset · 全球重置时钟
+
+在 3D 地球上选择城市，查看 @thsottiaux 公告中的 Codex 重置时间，追踪镜像观测并导出手机日历。独立项目，与 OpenAI 无隶属关系。
+
+[打开网页版](https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/) · [16 秒竖屏介绍](https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/share.html) · [下载 MP4](https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/tibo-reset.mp4)
+
+<a href="https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/share.html"><img src="public/tibo-cover.jpg" alt="下一次 Codex 重置，你这里是几点？" width="285"></a>
+
+手机扫描 [二维码](mobile-qr.png) 或使用首页的「手机使用」菜单。Safari 通过分享菜单添加到主屏幕，Android 在浏览器菜单中安装或添加到主屏幕。
+
+## 时间与数据
+
+Data: [codex-reset.com](https://codex-reset.com/) · [镜像开发文档](https://tiboreset.com/developers) · [数据接口](https://codex-reset.com/developers)
+
+网页直接读取免费公开的 /api/feed，无需 X 账号、付费 API 或服务器密钥。页面在前台每 5 分钟检查一次，切回页面时会检查缓存是否到期。镜像服务负责后台归档。浏览器关闭时本应用不执行轮询或发送推送，重新打开时读取镜像能提供的近期公告与历史记录。点击动态旁的同步状态可以查看上次抓取时间、手动刷新或了解错误。请求遵守每分钟一次的限制和 Retry-After。浏览器离线时优先显示历史缓存，首次使用的备用数据取自 2026-12-30 的公开接口。
+
+只记录能识别时间的 @thsottiaux 重置公告与有明确观测时间的记录。预告时刻与观测时间分别显示。仅公布日期时使用太平洋日历日。模糊暗示、重置卡、单独的完成通报不产生精确时间标记。历史记录可能不完整。12 月 11 日的历史摘要缺少时刻，按[公开时间轴](https://recodex.lol/zh/timeline)补录。
+
+地球仪、平面地图、搜索和世界巡航共用一条重置预告。城市标签依据该次重置发生时的时区和夏令时换算。尚无下次预告时显示「待预告」。最新一条明确给出时间的 Tibo 公告一旦到达预告时间，就会由倒计时切换到「本次重置 · 待确认」，直到有对应的完成记录或更新的公告。时间对照表中分列推文发布与预告时间。已观测记录保留原预告截止时间，镜像观察时刻另外标明。若全球观测挂在早期预告下，仅在同一个美西日期、同一全球范围、观测时间落在唯一一条正式推文发布与截止之间时关联，标注为「已观测」。它不能证明所有账户都已到账。没有后续预告时，点击「回看上次」可对照各城市的观测时刻。个人记录在当前浏览器中单独标注。
+
+首页支持拖动、缩放、开场动效重播和 12 站全屏世界巡航。首次使用默认跟随系统对动画的偏好，点击播放或暂停后记住选择。巡航中可用左右键切换并按 Esc 退出。地表来自 NASA 历史合成图，太阳位置由当前 UTC 时间计算。发光弧线用于视觉引导。
+
+点击城市标签或地图附近选择时区，也可以按城市名、IANA 名称、UTC 偏移搜索。默认使用设备时区的代表城市。地图取最近收录城市，边境地区请按城市名核对。[地理数据说明](GEO.md)
+
+个人记录、城市偏好与镜像缓存保存在当前浏览器。点击记录可查看原推和导出 ICS。对于未来的重置公告，文件附带提前 10 分钟的提醒，导入系统日历后由日历应用触发。导出的日程不会跟随后续推文自动修改。
+
+## 本地开发
+
+使用 Node.js 20 或更高版本。项目没有运行时包依赖。
+
+```powershell
+git clone https://github.com/kevinyao0901/tibo-reset-clock.git
+Set-Location tibo-reset-clock
+node --test
+node server.mjs
+```
+
+本地服务仅监听 [127.0.0.1](http://127.0.0.1:4173/)。编辑 public、lib 或 data 后运行 `node build.mjs` 更新 site/dist。将 site/dist 发布到静态站点的根目录。若自行部署，请同时更新页面链接、二维码和分享页中的域名。
+
+## 宣传短片
+
+短片文件在 public/tibo-reset.mp4，1080 × 1920，30 fps，16 秒，静音中文字幕。以 2026 年 12 月 30 日的公开记录演示功能。地球影像由 NASA Earth Observatory 提供，见 [GEO.md](GEO.md)。可在安装了 Microsoft YaHei 字体的 Windows 开发环境中用以下命令重新渲染。
+
+```powershell
+Set-Location promo
+npm install --ignore-scripts
+node render.mjs
+```

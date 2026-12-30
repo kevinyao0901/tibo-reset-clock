@@ -1,0 +1,12 @@
+data/sync.json
+.env
+.env.*
+site/
+node_modules/
+*.tar.gz
+*.zip
+*.dat
+*.wav
+promo/proof.jpg
+promo/check*.jpg
+.DS_Store
