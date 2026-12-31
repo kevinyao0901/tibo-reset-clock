@@ -1,7 +1,7 @@
 import {en,t,cityName} from './language.js';
 import { $, icon, node, pad, dayKey, parts, hm, offsetLabel, toInstant } from './ui.js';
 import { upcoming,resetText,awaiting,mapTitle } from './reset.js';
-import { mountInsights } from './insights.js?v=10';
+import { mountInsights } from './insights.js?v=11';
 import { mountMap } from './map.js';
 import { monitor, read, save, manual, updateManual } from './data.js';
 
@@ -238,6 +238,7 @@ function details(e){
   const title=node('div','detailsTitle',fullTime(e));
   title.append(node('span','badge '+color(e),status(e)));box.append(title);
   if(!dayOnly(e))box.append(node('p','subtle',cityName(current)+' · '+offsetLabel(current.zone,e.at)));
+  if(dayOnly(e)&&!e.verifiedAt)box.append(node('p','detail',t('Tibo gave a Pacific date without a time. This announcement is still awaiting a recorded reset.','Tibo 只给了美西日期，未说明具体时间。这条预告仍在等待重置观测记录。')));
   if(!personal(e)&&e.at&&e.precision!=='observed'){
     const table=node('div','zoneCompare');
     const action=e.precision==='before'?t("Deadline",'预告截止'):e.precision==='around'?t("Estimated",'预计重置'):t("Scheduled",'预定重置');

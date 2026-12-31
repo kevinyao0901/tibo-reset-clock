@@ -1,7 +1,6 @@
 import { fetchMirror } from './lib/mirror.mjs';
-import { fetchForecast } from './lib/forecast.mjs';
 
-const key='tibo:mirror:v3', delayKey='tibo:poll-after', manualKey='tibo-manual';
+const key='tibo:mirror:v4', delayKey='tibo:poll-after', manualKey='tibo-manual';
 const PERIOD=5*60000;
 export function read(name, fallback){
   try { return JSON.parse(localStorage.getItem(name))??fallback } catch {return fallback}
@@ -85,42 +84,4 @@ export function monitor(fn){
   }
   start();
   return ()=>refresh(true);
-}
-
-// Forecast failures must never delay a calendar update. Coordinate tabs using
-// a separate lock and throttle even when localStorage is unavailable.
-export function monitorForecast(update){
-  const key='tibo:forecast:v1', delay='tibo:forecast-after';
-  let pending=false,after=0,latest;
-  function cached(){
-    const data=read(key,null);
-    if(data?.stamp&&(!latest||data.stamp>latest.stamp)&&Array.isArray(data.windows)&&data.windows.length===2){
-      latest=data;update(data,'cache');
-    }
-  }
-  async function poll(){
-    cached();
-    if(pending||document.hidden||!navigator.onLine||Date.now()<Math.max(after,read(delay,0)))return;
-    pending=true;
-    after=Date.now()+PERIOD;save(delay,after);
-    try{
-      const data=await fetchForecast();
-      latest=data;save(key,data);update(data,'live');
-    }catch(e){
-      after=Date.now()+Math.max(PERIOD,e.retryAfter||0);save(delay,after);
-      update(latest,'error');
-    }finally{pending=false}
-  }
-  function refresh(){
-    if(navigator.locks?.request)navigator.locks.request('tibo-forecast',{ifAvailable:true},lock=>lock&&poll());
-    else poll();
-  }
-  cached();
-  if(!latest)update(null,!navigator.onLine?'offline':read(delay,0)>Date.now()?'error':'pending');
-  refresh();
-  setInterval(refresh,30000);
-  window.addEventListener('storage',e=>{if(e.key===key)cached()});
-  document.addEventListener('visibilitychange',refresh);
-  window.addEventListener('online',refresh);
-  window.addEventListener('offline',()=>update(latest,'offline'));
 }

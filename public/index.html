@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#070c17">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="description" content="Explore Codex reset times by city, browse historical resets and check 24-hour and 48-hour forecasts.">
+  <meta name="description" content="Explore Codex reset times by city, browse historical resets and check the forecast for next week.">
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/manifest.webmanifest">
@@ -56,10 +56,16 @@
             <div id="nextTitle">Loading reset announcements…</div>
             <div id="nextDetail"></div>
           </div>
-          <a id="mascot" href="#accuracy" aria-label="Explore reset predictions with cartoon Tibo">
-            <img src="/tibo.png" width="160" height="110" alt="">
-            <span><small>HISTORY + X</small><strong>Reset forecast <i data-icon="right"></i></strong></span>
-          </a>
+          <div id="mascot">
+            <button id="tiboTalk" type="button" aria-label="Ask cartoon Tibo for another tip" aria-controls="tiboLine">
+              <img src="/tibo.png" width="200" height="138" alt="">
+            </button>
+            <div class="speech">
+              <p id="tiboLine" aria-live="polite">Psst… want a peek at next week?</p>
+              <div><a id="tiboAction" href="#forecast">See forecast</a>
+              <button id="tiboMore" aria-label="Another tip" type="button" title="Another tip"><i data-icon="repeat"></i></button></div>
+            </div>
+          </div>
         </section>
         <section id="map" aria-label="World time zones">
           <div id="orb">
@@ -124,7 +130,7 @@
         </div>
         <div class="heatNote">
           <span id="heatHint"></span>
-          <div class="heatKey"><span class="empty">None</span><span class="archived">Date only</span><span class="measured">Observed</span><span class="multi">Multiple</span></div>
+          <div class="heatKey"><span class="empty">None</span><span class="archived"><button class="explainDate" type="button" aria-haspopup="dialog">Date only</button></span><span class="measured"><button class="explainDate" type="button" aria-haspopup="dialog">Observed</button></span><span class="multi">Multiple</span></div>
         </div>
         <div class="insightFoot">
           <button id="historyInfo" class="plain">Reading the chart<i data-icon="right"></i></button>
@@ -133,8 +139,8 @@
       </section>
       <section class="panel" id="forecast" aria-labelledby="forecastTitle">
         <div class="panelTitle">
-          <h2 id="forecastTitle"><i data-icon="pulse"></i>Reset odds</h2>
-          <div class="predictionLinks"><button class="plain" id="method">Method</button><a href="#accuracy">Track record</a></div>
+          <h2 id="forecastTitle"><i data-icon="pulse"></i>Next week</h2>
+          <button class="plain" id="method">How it works<i data-icon="right"></i></button>
         </div>
         <div id="odds" aria-live="polite"></div>
         <div class="insightFoot">
@@ -144,24 +150,19 @@
       </section>
     </div>
     <section class="wrap panel performance" id="accuracy" aria-labelledby="accuracyTitle">
-      <div class="panelTitle">
-        <h2 id="accuracyTitle"><i data-icon="pulse"></i>Forecast performance</h2>
-        <div class="horizons" role="group" aria-label="Forecast horizon">
-          <button type="button" aria-pressed="true" id="score24">24 hours</button>
-          <button type="button" aria-pressed="false" id="score48">48 hours</button>
+      <div class="weekHeading">
+        <h2 id="accuracyTitle"><i data-icon="pulse"></i>Weekly track record</h2>
+        <p id="scoreScope"></p>
+      </div>
+      <div class="weekPicker">
+        <div class="weekPlot">
+          <div id="trend" aria-hidden="true"></div>
+          <input id="weekSlider" type="range" min="0" value="0" aria-label="Explore past weekly forecasts">
         </div>
+        <output id="weekPreview" for="weekSlider"></output>
       </div>
-      <div class="scoreTabs" role="group" aria-label="Evaluation series">
-        <button type="button" id="compareTab" aria-pressed="true">Models</button>
-        <button type="button" id="replayTab" aria-pressed="false">Historical replay</button>
-        <button type="button" id="liveTab" aria-pressed="false">Live record</button>
-        <button type="button" class="plain" id="scoreHelp">Scoring guide</button>
-      </div>
-      <div id="scoreBody" aria-live="polite"><p class="subtle">Loading forecast records…</p></div>
-      <div class="insightFoot">
-        <span id="providerScore">Waiting for the provider’s backtest</span>
-        <a class="credit" href="https://codex-reset.com/" target="_blank" rel="noopener noreferrer">Data: codex-reset.com</a>
-      </div>
+      <div id="weekResult"></div>
+      <button type="button" id="scoreHelp" class="plain">View results<i data-icon="right"></i></button>
     </section>
     <div class="wrap dashboard">
       <section class="panel" id="calendar">
@@ -170,7 +171,7 @@
         </div>
         <div class="week" aria-hidden="true"><span>M</span><span>Tu</span><span>W</span><span>Th</span><span>F</span><span>Sa</span><span>S</span></div>
         <div id="grid"></div>
-        <div class="legend"><span>Observed</span><span>Announced</span><span>Personal</span><span class="old">Archived</span></div>
+        <div class="legend"><span><button class="explainDate" type="button" aria-haspopup="dialog">Observed</button></span><span><button class="explainDate" type="button" aria-haspopup="dialog">Announced</button></span><span>Personal</span><span class="old"><button class="explainDate" type="button" aria-haspopup="dialog">Archived</button></span></div>
       </section>
       <section class="panel" id="timeline">
         <div class="panelTitle"><h2><i data-icon="broadcast"></i>Posts</h2>
@@ -201,6 +202,6 @@
     </form>
   </template>
   <div id="toast" role="status"></div>
-  <script type="module" src="/app.js?v=10"></script>
+  <script type="module" src="/app.js?v=11"></script>
 </body>
 </html>

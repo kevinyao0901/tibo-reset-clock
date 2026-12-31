@@ -1,126 +1,127 @@
-import {node} from './ui.js';
-import {t} from './language.js';
-import {historyKeys,loss,modelCsv,predict} from './lib/models.mjs';
-import {recorded,summarize} from './lib/performance.mjs';
+import {t,cityName} from './language.js';
+import {$,node,dayKey,hm,icon} from './ui.js';
+import {read,save} from './data.js';
+import {DAY,WEEK,nextWeek,validWeeklyLog,updateWeekly,currentWeekly} from './lib/weekly.mjs';
+import {trackRecord} from './performance.js';
 
-const labels={
-  mention:t('History + X mentions','历史 + X 提及'),
-  advance:t('History + X previews','历史 + X 预告'),
-  base:t('All-time frequency','全期频率'),
-  weekday:t('Weekday frequency','星期频率'),
-  gap:t('Last 8 intervals','最近 8 次间隔'),
-  rolling:t('Last 30 windows','最近 30 个窗口'),
-  decay:t('Weighted history','加权历史')
-};
-const fmt=p=>p.toFixed(4);
-const pct=p=>Math.round(100*p)+'%';
-const models=[...historyKeys,'advance','mention'];
-
-function ranking(rows){
-  const box=node('div','modelBoard');
-  const order=models.map(k=>({k,score:loss(rows,k)})).sort((a,b)=>a.score-b.score);
-  const title=node('div','modelHead');
-  title.append(node('strong','',t('Model comparison','模型对比')),node('span','',t('Brier score ↓ Lower is better','Brier 分数 ↓ 越低越好')));
-  box.append(title);
-  const list=node('ol');
-  for(const [i,{k,score}] of order.entries()){
-    const row=node('li',i?'':'winner');
-    const bar=node('span','modelTrack');
-    const fill=node('i');
-    fill.style.width=(score/order.at(-1).score*100)+'%';
-    bar.append(fill);bar.setAttribute('aria-hidden','true');
-    row.append(node('span','modelName',labels[k]),bar,node('strong','',fmt(score)));
-    list.append(row);
-  }
-  box.append(list);
-  return box;
+const base='https://raw.githubusercontent.com/kevinyao0901/tibo-reset-clock/weekly-log/weekly-log.json';
+const cache='tibo:weekly:1',previewKey='tibo:weekly:preview:1';
+const isoDay=time=>new Date(time).toISOString().slice(0,10);
+const pct=f=>Math.round(f.p*100)+'%';
+const newer=(a,b)=>a&&(!b||a.start>b.start||a.start===b.start&&BigInt(a.latest||0)>BigInt(b.latest||0));
+async function get(url){
+  const r=await fetch(url,{credentials:'omit',signal:AbortSignal.timeout(12000)});
+  if(!r.ok)throw new Error('Weekly data unavailable');
+  return r.json();
 }
 
-function signalSummary(rows,selected){
-  const box=node('div','modelNotes');
-  const base=loss(rows,selected),signal=loss(rows,'mention');
-  const change=100*(signal/base-1);
-  box.append(node('h3','',t('Do Tibo’s posts help?','Tibo 的推文有帮助吗？')));
-  const stat=node('p','effect');
-  stat.append(node('strong',change>0?'worse':'actual',(change>0?'+':'−')+Math.abs(change).toFixed(1)+'%'),
-    node('span','',t('Brier error vs. weighted history','相比加权历史的 Brier 误差变化')));
-  box.append(stat);
-  const group=node('div','groups');
-  for(const yes of [true,false]){
-    const sample=rows.filter(r=>!!r.cues.mention===yes);
-    const hits=sample.reduce((n,r)=>n+r.y,0);
-    const cell=node('div');
-    cell.append(node('span','',yes?t('Recent X mention','近期有相关推文'):t('No mention found','未发现相关推文')),
-      node('strong','',sample.length?pct(hits/sample.length):'—'),node('small','',hits+' / '+sample.length+t(' with a reset',' 个窗口发生重置')));
-    group.append(cell);
-  }
-  box.append(group,node('p','',t('Mentions in the previous 36 hours can include confirmations. The sample is small and resets cluster around holidays.',
-    '统计此前 36 小时内的相关推文，含完成通知。样本较少，且部分重置集中在节日期间。')));
-  return box;
-}
-
-export function comparison({dataset,report,hours,feed,log,open,link}){
-  const index=hours===24?0:1;
-  const result=report.results[index];
-  const {rows}=result;
-  const root=node('div','modelLab');
-  if(!rows.length){root.append(node('p','subtle',t('No matched forecasts yet.','暂无可对比记录。')));return root}
-  const now=Date.now(),trial=predict(dataset,report,feed,now);
-  const strip=node('div','modelForecast');
-  strip.append(node('span','',t('Experimental · History + X','实验预测 · 历史 + X')));
-  if(trial){
-    strip.append(node('strong','',pct(trial.odds[index])),
-      node('span','',hours+t('h · History alone ',' 小时 · 仅用历史 ')+pct(trial.base[index])));
-    if(trial.post)strip.append(link(t('View recent mention ↗','查看相关推文 ↗'),'https://x.com/thsottiaux/status/'+trial.post,'credit'));
-    else strip.append(node('span','',t('No recent mention found','未发现近期相关推文')));
-  }else strip.append(node('span','',t('Waiting for a fresh post feed','等待推文数据更新')));
-  const stage=node('div','modelGrid');
-  stage.append(ranking(rows),signalSummary(rows,report.selected));
-  const scope=node('div','scoreScope',rows[0].at.slice(0,10)+' – '+rows.at(-1).at.slice(0,10)+' · 09:00 UTC · '+
-    rows.length+t(' test windows',' 个测试窗口')+' · '+rows.filter(r=>r.y).length+t(' with a reset',' 个有重置'));
-  const actions=node('div','scoreActions');
-  actions.append(link(t('Posts · Codex Reset News','推文 · Codex Reset News'),dataset.posts.source,'credit'));
-  const details=node('button','plain',t('Test details','回测细节'));
-  details.onclick=()=>explain({dataset,report,result,open,link});
-  const csv=node('button','plain',t('Download CSV','下载明细 CSV'));
-  csv.onclick=()=>{
-    const url=URL.createObjectURL(new Blob([modelCsv(result,report.selected)],{type:'text/csv;charset=utf-8'}));
-    const el=node('a');el.href=url;el.download='tibo-models-'+hours+'h.csv';
-    document.body.append(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
+// Cartoon copy is interactive guidance, never a quotation from X.
+function conversation(){
+  let index=0,forecast;
+  const render=()=>{
+    const tips=[
+      [t('Psst… want a peek at next week?','嘘……想提前看看下周吗？'),t('See forecast','看看预测'),'forecast'],
+      [forecast?t('My guess? '+pct(forecast)+' for a reset next week.','我猜下周重置的概率是 '+pct(forecast)+'。'):t('The next forecast is on its way.','我在等新一周的数据。'),t('See the dates','查看日期'),'forecast'],
+      [t('Red button, big dreams. I can only track resets!','按钮够红吧？我只负责追踪重置哦！'),t('Check posts','查看推文'),'timeline'],
+      [t('Blue days have no exact time. Green ones do.','蓝格只知道日期，绿格还有观测时刻。'),t('Explore history','查看历史'),'history'],
+      [t('Would you trust my guess? Check my homework.','猜得准不准？来查查我的作业。'),t('See my results','查看表现'),'accuracy']
+    ];
+    const [line,label,target]=tips[index%tips.length];
+    if($('#tiboLine').textContent!==line)$('#tiboLine').textContent=line;
+    const action=$('#tiboAction');
+    action.textContent=label;action.href='#'+target;
+    action.insertAdjacentHTML('beforeend',icon('right'));
   };
-  actions.append(details,csv);
-  root.append(strip,scope,stage,actions);
-  const trialRows=recorded(log,hours,now,true),scored=summarize(trialRows);
-  if(trialRows.length)root.append(node('p','scoreScope trialLog',t('Live experiment · ','线上实验 · ')+
-    (scored?scored.n+t(' scored · Brier ',' 次已核对 · Brier ')+fmt(scored.brier)+t(' vs. history ',' · 仅用历史 ')+fmt(scored.baseline):
-      t('Waiting for completed windows','等待可核对记录'))));
-  return root;
+  $('#tiboTalk').onclick=$('#tiboMore').onclick=()=>{index++;render()};
+  render();
+  return f=>{forecast=f;render()};
 }
 
-export function explain({dataset,report,result,open,link}){
-  const box=open(t('How we tested the models','模型回测方法'));
-  const section=(title,description)=>box.append(node('h3','',title),node('p','detail',description));
-  const {scores,rows,validation:v}=result;
-  section(t('1. Choose a history model','1. 筛选历史模型'),
-    t('We compared five methods at midnight UTC from March through October 2026. Each used only completed windows. We picked the lowest average Brier score across 24 and 48 hours. Recent windows carried more weight in the winning model, with a 21-day half-life.',
-      '2026 年 3 至 10 月每天 UTC 零点比较五个模型，仅使用当时已结束的窗口。按 24 和 48 小时的平均 Brier 分数选择模型。入选的加权历史模型每 21 天将旧样本的权重减半。'));
-  box.append(node('p','detail',v.start+' – '+v.end+' · '+v.n+t(' validation windows',' 个验证窗口')));
-  for(const k of historyKeys)box.append(node('div','detail',labels[k]+'　'+fmt(v.scores[k])));
-  section(t('2. Replay the same later dates','2. 回测后续相同日期'),
-    t('From November 1, each forecast starts at 09:00 UTC, near the daily log time. History uses full prior days. We count a verified global reset during the following window. Announced deadlines never count as resets. Missing reports can cause undercounts. Adjacent 48-hour windows overlap.',
-    '从 11 月 1 日起，每天 UTC 09:00 起算，与每日留存时段接近。历史模型使用此前已结束的日期。仅计算窗口内观测到的全球重置。预告截止时间不计作重置。漏报会导致低估，相邻的 48 小时窗口有重叠。'));
-  const count=rows.filter(r=>r.cues.advance).length;
-  section(t('3. Add posts available at the time','3. 加入当时可见的推文'),
-    t(`We used ${dataset.posts.count} direct X posts out of ${dataset.posts.scanned} archived items. We excluded edited posts and summaries. Only posts already seen by the archive count. The broad rule looks for reset mentions, excluding banked resets. The stricter rule looks for an upcoming reset and matched ${count} test windows.`,
-    `归档 ${dataset.posts.scanned} 条记录中有 ${dataset.posts.count} 条 X 原帖。排除修订过的推文和摘要，只使用当时归档站已读取的帖子。宽松规则识别提到重置的推文，排除重置卡。严格规则要求有未到期的预告，本次匹配 ${count} 个测试窗口。`));
-  box.append(node('p','detail',t('For matching windows, we blend earlier settled results with five observations at the weighted history rate. Otherwise we keep history alone. We score every method by mean squared probability error. The experiment is separate from the provider’s live odds.',
-  '触发信号时，将此前已结束的同类窗口与 5 个按加权历史概率估算的样本合并，否则沿用历史概率。各方法均用概率的均方误差评分。实验与镜像提供的线上预测分别展示。')));
-  const earlier=rows.filter(r=>r.at<'2026-12-24');
-  section(t('4. Check the holiday effect','4. 检查节日影响'),
-    t(`For the ${earlier.length} starts before December 24, X mentions scored ${fmt(loss(earlier,'mention'))} versus ${fmt(loss(earlier,report.selected))} for weighted history. With immediate access at publication, the full test score would be ${fmt(scores.instant)} instead of ${fmt(scores.mention)}. These are exploratory checks. Future saved forecasts provide an independent test.`,
-    `只看 12 月 24 日前的 ${earlier.length} 次预测，加入 X 后得分为 ${fmt(loss(earlier,'mention'))}，仅加权历史为 ${fmt(loss(earlier,report.selected))}。若发帖即能读取，全期得分将从 ${fmt(scores.mention)} 变为 ${fmt(scores.instant)}。这些检查只作探索，后续每日保存的预测可用于独立验证。`));
-  const links=node('div','actions');
-  links.append(link(t('Model code','模型源码'),'https://github.com/kevinyao0901/tibo-reset-clock/blob/main/lib/models.mjs'),
-    link('Codex Reset News',dataset.posts.source),link('Data: codex-reset.com','https://codex-reset.com/'));
-  box.append(links);
+export function mountWeekly(ui){
+  const {open,link,credit,dateString}=ui;
+  const talk=conversation();
+  let dataset,log,preview,feed,city,current,displayed='',loading=true;
+  const when=time=>dateString(dayKey(time,city.zone))+' '+hm(time,city.zone);
+  function adopt(value){
+    if(!validWeeklyLog(value)||!value.forecasts.length)return;
+    const prev=log?.forecasts.at(-1),next=value.forecasts.at(-1);
+    if(prev&&(next.at<prev.at||next.at===prev.at&&log.days.length>=value.days.length))return;
+    log=value;save(cache,value);
+  }
+  function show(){
+    if(!city)return;
+    const now=Date.now(),published=currentWeekly(log,now);
+    let source=log;
+    if(validWeeklyLog(preview)&&newer(currentWeekly(preview,now),published))source=preview;
+    if(dataset&&feed?.status==='live'){
+      const updated=updateWeekly(source,dataset,feed,now);
+      if(newer(currentWeekly(updated,now),currentWeekly(source,now))){
+        preview=updated;source=updated;save(previewKey,preview);
+      }
+    }
+    current=currentWeekly(source,now);
+    const key=[city.zone,cityName(city),nextWeek(now),current?.at,current?.p,source===log,loading,feed?.status==='offline'].join('|');
+    if(displayed===key)return;
+    displayed=key;talk(current);
+    const odds=$('#odds'),stamp=$('#forecastTime');
+    odds.replaceChildren();
+    if(!current){
+      odds.append(node('p','forecastNotice',loading?t('Checking next week…','正在读取下周预测…'):t('Waiting for a fresh weekly forecast','等待更新下周预测')));
+      stamp.textContent=t('Monday to Sunday · UTC','周一至周日 · UTC');return;
+    }
+    const from=Date.parse(current.start),end=from+WEEK;
+    const ring=node('div','dial');
+    ring.innerHTML='<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45"/><circle class="arc" cx="50" cy="50" r="45" pathLength="100"/></svg>';
+    ring.style.setProperty('--remaining',100-current.p*100);
+    ring.append(node('strong','',pct(current)));
+    const description=node('div','weekCaption');
+    description.append(node('strong','',dateString(current.start)+' – '+dateString(isoDay(end-DAY))+' UTC'),
+      node('span','',t('Chance of at least one global reset','至少发生一次全球重置的概率')));
+    const row=node('div','weekOdds');row.append(ring,description);
+    const zone=node('div','weekZone');
+    zone.append(node('strong','',cityName(city)),node('span','',when(from)+' → '+when(end)));
+    odds.append(row,zone);
+    const qualifier=feed?.status==='offline'?t('Saved ','缓存 '):current.reason==='post'?t('After post · ','新帖更新 · '):t('Updated ','更新 ');
+    stamp.textContent=qualifier+when(current.at);
+  }
+  $('#method').onclick=()=>{
+    const box=open(t('Next week’s forecast','下周预测'));
+    const target=Date.parse(nextWeek(Date.now()));
+    box.append(node('p','detail',t('We estimate the chance of at least one global Codex reset next Monday through Sunday, UTC. The end time below is exclusive.',
+      '预测下周一至周日（UTC）至少发生一次全球 Codex 重置的概率。以下时间范围不含结束时刻。')),
+      node('p','detail',cityName(city)+' · '+when(target)+' → '+when(target+WEEK)),
+      node('p','detail',t('Each completed seven-day period counts once. A period four weeks older has half the weight. This method had the lowest average probability error in our weekly replay.',
+        '按每个已结束的七天时段是否有重置来估算。每早四周，权重减半。这个方法在每周回测中的平均概率误差最低。')),
+      node('p','detail',t('The target rolls forward every Monday. New posts from @thsottiaux trigger a refresh using the latest completed days. A post alone does not raise the odds. Announced resets appear on the clock.',
+        '每周一切换到新的目标周。发现 @thsottiaux 的新帖后，用最新的完整日期重新计算。发帖本身不会提高概率，明确的预告会显示在时钟上。')),
+      node('p','subtle',t('The page checks the mirror about every five minutes while open. The background job checks twice an hour. Either can be delayed or miss a post.',
+        '页面打开时约每五分钟检查镜像，后台每小时检查两次。可能有延迟或漏帖。')));
+    if(current){
+      box.append(node('p','detail',pct(current)+' · '+when(current.at)+' · '+cityName(city)));
+      if(current.latest)box.append(link(t('Latest post checked ↗','最近检查的推文 ↗'),'https://x.com/thsottiaux/status/'+current.latest));
+    }
+    const actions=node('div','actions');
+    actions.append(ui.button(t('Weekly results','每周表现'),()=>$('#scoreHelp').click(),'link'),credit());
+    box.append(actions);
+  };
+  let busy=false;
+  async function sync(){
+    if(document.hidden||!navigator.onLine||busy)return;
+    busy=true;
+    try{adopt(await get(base))}catch{}finally{busy=false;show()}
+  }
+  async function start(){
+    adopt(read(cache,null));preview=read(previewKey,null);
+    const [data,bundled]=await Promise.allSettled([get('/replay.json'),get('/weekly-log.json')]);
+    adopt(bundled.value);
+    if(data.value?.days){
+      dataset=data.value;trackRecord(dataset,ui,()=>log);
+    }else $('#accuracy').hidden=true;
+    loading=false;show();sync();
+    setInterval(sync,30*60000);
+    document.addEventListener('visibilitychange',()=>{show();sync()});
+    window.addEventListener('online',sync);
+  }
+  start();
+  return (source,selected)=>{feed=source;city=selected;show()};
 }

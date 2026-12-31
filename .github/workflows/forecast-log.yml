@@ -1,7 +1,8 @@
-name: Record daily reset forecast
+name: Update next week’s reset forecast
 on:
   schedule:
-    - cron: '17 9 * * *'
+    # Poll for new posts. The first fresh snapshot on Monday rolls the forecast forward.
+    - cron: '7,37 * * * *'
   workflow_dispatch:
   push:
     branches: [main]
@@ -9,7 +10,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: reset-forecast-log
+  group: weekly-reset-log
   cancel-in-progress: false
 jobs:
   record:
@@ -18,27 +19,27 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Archive the first valid daily sample and check outcomes
+      - name: Check Monday rollover, new posts and observed resets
         shell: bash
         run: |
           set -euo pipefail
-          branch=refs/heads/forecast-log
-          file="$RUNNER_TEMP/forecast-log.json"
+          branch=refs/heads/weekly-log
+          file="$RUNNER_TEMP/weekly-log.json"
           # Never replace the log if reading the existing branch fails.
           remote=$(git ls-remote origin "$branch")
           parents=()
           if [[ -n "$remote" ]]; then
             git fetch --no-tags --depth=1 origin "$branch"
-            git show FETCH_HEAD:forecast-log.json > "$file"
+            git show FETCH_HEAD:weekly-log.json > "$file"
             parents=(-p "$(git rev-parse FETCH_HEAD)")
           else
-            cp public/forecast-log.json "$file"
+            cp public/weekly-log.json "$file"
           fi
-          node scripts/record.mjs "$file"
+          node scripts/weekly.mjs "$file"
           hash=$(git hash-object -w "$file")
-          tree=$(printf '100644 blob %s\tforecast-log.json\n' "$hash" | git mktree)
+          tree=$(printf '100644 blob %s\tweekly-log.json\n' "$hash" | git mktree)
           if [[ -n "$remote" ]] && [[ "$tree" = "$(git rev-parse 'FETCH_HEAD^{tree}')" ]]; then exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          commit=$(git commit-tree "$tree" "${parents[@]}" -m "Record public forecast $(date -u +%F)")
+          commit=$(git commit-tree "$tree" "${parents[@]}" -m "Update next-week data $(date -u +%FT%RZ)")
           git push origin "$commit:$branch"
