@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "source": "https://codex-reset.com/",
+  "forecasts": [
+    {
+      "at": "2026-12-31T09:00:48.844Z",
+      "capturedAt": "2026-12-31T09:01:27.030Z",
+      "odds": [
+        50,
+        75
+      ],
+      "base": [
+        11,
+        21
+      ],
+      "signal": "commitment",
+      "version": "rate-v4"
+    }
+  ],
+  "checks": [
+    "2026-12-31T08:59:12.000Z"
+  ],
+  "observations": [],
+  "uncertain": [],
+  "provider": {
+    "at": "2026-12-31T09:00:48.844Z",
+    "sample": 433,
+    "brier": 0.119,
+    "baseline": 0.119
+  }
+}
