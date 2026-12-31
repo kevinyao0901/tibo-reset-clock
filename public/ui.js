@@ -1,4 +1,6 @@
 const paths = {
+  tiles:'<path d="M3 3h7v7H3zM3 14h7v7H3zM14 14h7v7h-7z"/><path d="M14 3h7v7h-7z" fill="currentColor"/>',
+  pulse:'<path d="M2 12h5l3.5-9 4 18 3-9H22"/>',
   play:'<path d="M6 4.7q0-2 2-1l12 7.3q1.5 1 0 2L8 20.3q-2 1-2-1Z" fill="currentColor" stroke="none"/>',
   pause:'<path d="M8 5v14m8-14v14" stroke-width="3.5"/>',
   map:'<path d="m2 5 6.5-2 7 3L22 4v15l-6.5 2-7-3L2 20zm6.5-2v15m7-12v15"/>' ,

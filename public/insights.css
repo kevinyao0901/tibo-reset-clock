@@ -1,0 +1,104 @@
+.insights{
+  display:grid;grid-template-columns:minmax(0,1fr) clamp(330px,30vw,415px);gap:24px;
+  margin-bottom:24px;position:relative
+}
+.insights .panel{display:flex;flex-direction:column;padding-bottom:17px}
+.insights .panelTitle{margin-bottom:12px}
+.insights .plain{font-size:.81rem;gap:3px}
+.insights .plain i{width:1em}
+.insights .credit:hover{color:var(--blue)}
+#historyList{margin-right:auto;color:#82c0ff;font-weight:550;font-size:.9rem;min-height:32px}
+#historyList:hover{color:#c6f8ff}
+#period{padding:6px 31px 6px 12px;font-size:.84rem;border-color:#2a405f;background-color:#101c2d;width:auto;cursor:pointer}
+.heatChart{container-type:inline-size;--gap:2px;--label:24px;--unit:clamp(9px,calc(1.88cqw - 2.55px),14px);display:grid;grid-template-columns:24px 1fr;align-items:start;margin:auto 0}
+#heatScroll{overflow-x:auto;scrollbar-width:thin;scrollbar-color:#274763 transparent;min-width:0;padding:3px 2px 6px}
+#heat{min-width:0}
+#months,#tiles{display:grid;grid-template-columns:repeat(var(--weeks),minmax(0,1fr));gap:var(--gap)}
+#months{height:var(--label);white-space:nowrap}
+#months span{grid-row:1}
+.dayAxis,#months{font-size:.71rem;color:#9daec7}
+.dayAxis{display:flex;flex-direction:column;justify-content:space-between;line-height:var(--unit);margin-top:calc(var(--label) + 3px);height:calc(7 * var(--unit) + 6 * var(--gap))}
+#tiles{grid-auto-flow:column;grid-template-rows:repeat(7,var(--unit))}
+#tiles>*,.heatKey span::before{border-radius:3px;background:var(--tile,#1a2a41);box-shadow:inset 0 0 0 1px #83bcff0a}
+#tiles .pad{visibility:hidden}
+#tiles .unknown{background:repeating-linear-gradient(135deg,#111c2e 0 3px,#1c2a40 3px 4px)}
+#tiles .future{background:#101929}
+#tiles [aria-current]{outline:1px solid #b6cdf2;outline-offset:1px}
+.insights .archived{--tile:#397fd9}
+.insights .measured{--tile:#45e0bd}
+.insights .multi{--tile:#d3ff81}
+#tiles button{animation:tileIn .46s var(--delay) ease-out backwards;box-shadow:0 0 9px color-mix(in srgb,var(--tile) 22%,transparent)}
+#tiles button:is(:hover,:focus-visible){position:relative;z-index:1;outline:2px solid white;outline-offset:1px;filter:brightness(1.15)}
+@keyframes tileIn{from{opacity:.2;transform:scale(.6)}}
+#heat.compact{min-width:0}
+#heat.compact #tiles>*{border-radius:4px}
+.heatNote,.heatKey,.heatKey span,.insightFoot,.signal{display:flex;align-items:center}
+.heatNote,.insightFoot{justify-content:space-between;flex-wrap:wrap;gap:8px}
+.heatNote,.signal{margin:11px 0 15px;font-size:.78rem;color:#b0c0d9;line-height:20px}
+#heatHint{font-size:.8rem}
+.heatKey{gap:14px;color:var(--muted)}
+.heatKey span{gap:6px;white-space:nowrap}
+.heatKey span::before{content:"";height:10px;width:10px;flex-shrink:0}
+.insightFoot{margin-top:auto;border-top:1px solid #213149;padding-top:12px;min-height:33px;font-size:.76rem;color:#9baecc}
+.insightFoot .credit{font-size:.74rem}
+.historyRow,.oddsRow{display:grid;grid-template-columns:1.3fr .9fr .9fr 20px;align-items:center;text-align:left;font-size:.89rem;color:#b2c2dc;gap:8px;width:100%;padding:14px 0;border-bottom:1px solid var(--line)}
+.historyRow strong,.oddsRow strong{font-weight:550;color:#ebf5ff}
+.historyRow:hover,.historyRow span:last-of-type,.oddsRow strong{color:var(--green)}
+.historyRow svg {color:var(--blue)}
+.oddsRow{grid-template-columns:1.9fr .6fr 1fr}
+.oddsRow span:last-child{text-align:right}
+.insights #forecast{background:radial-gradient(ellipse at 70% 30%,#1035474a,transparent 65%),linear-gradient(120deg,#0e1b30ad,#09101eed)}
+#forecastTitle i{color:var(--green)}
+#odds{display:flex;flex-direction:column;flex:1}
+.dials{display:grid;grid-template-columns:1fr 1fr;align-items:center;flex:1}
+.estimate{--accent:#6ab6ff;text-align:center;font-size:.82rem;display:grid;justify-items:center;gap:6px;color:#d1e1fa}
+.estimate+.estimate{--accent:#45e0bd;border-left:1px solid #1f334a}
+.estimate>small{font-size:.78rem;line-height:1.2;color:var(--muted)}
+.dial{width:clamp(80px,6.8vw,94px);aspect-ratio:1;position:relative;display:grid;place-items:center;border-radius:50%;background:radial-gradient(color-mix(in srgb,var(--accent) 9%, transparent),transparent 70%)}
+.dial svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);stroke:#1e344c;fill:none;stroke-width:5}
+.dial .arc{stroke:var(--accent);stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:var(--remaining);filter:drop-shadow(0 0 3px var(--accent));animation:dialIn 1s cubic-bezier(.2,.7,.3,1)}
+@keyframes dialIn{from{stroke-dashoffset:100}}
+.dial strong{font-size:1.6rem;letter-spacing:-.06em;font-weight:610}
+.dial small{font-size:.86rem;letter-spacing:0;color:var(--accent);margin-left:2px}
+.signal{gap:7px;align-self:center}
+.signal:is(.hint,.commitment){color:var(--green)}
+.signal svg{height:14px;width:14px}
+.forecastNotice{align-self:center;margin:auto;font-size:1rem;color:var(--muted);padding:38px 0}
+#grid .day.old{color:#8fbdff;background:#17478d33}
+#grid .day.old small{color:#8fbdff}
+#calendar .legend .old::before{background:#397fd9}
+#calendar .legend{flex-wrap:wrap;row-gap:6px}
+@media(max-width:1150px){
+  .insights{gap:16px;margin-bottom:16px;grid-template-columns:minmax(0,1fr) 318px}
+  .heatChart{--gap:2px}
+  .heatKey{gap:10px}
+}
+@media(max-width:1000px){nav a[href="/share.html"]{display:none}}
+@media(max-width:920px){
+  .insights{grid-template-columns:1fr}
+  .dials{width:min(100%,420px);align-self:center}
+  .heatChart{--gap:2px}
+}
+@media(max-width:740px){
+  #calendar .legend{column-gap:12px}
+  #historyList{font-size:.82rem}
+  #period{font-size:.78rem;padding:7px 25px 7px 9px;background-position:right 7px center}
+  #history .panelTitle{gap:8px}
+  .heatChart{--gap:3px;--unit:16px}
+  #heat:not(.compact){min-width:calc(var(--weeks) * (var(--unit) + var(--gap)) - var(--gap))}
+  .heatNote{margin-top:7px;flex-direction:column;align-items:flex-start}
+  .heatKey{gap:13px;font-size:.73rem}
+  .heatKey span{gap:4px}
+  .heatKey span::before{height:9px;width:9px}
+  #heatHint{font-size:.76rem}
+  .insightFoot,.insightFoot .credit{font-size:.7rem}
+  .insights .panel{padding-bottom:15px}
+}
+@media(max-width:380px){
+  .heatKey{gap:9px}
+  .insights .plain{font-size:.76rem}
+  #history .panelTitle{gap:5px}
+  #historyList{font-size:.76rem}
+  .historyRow,.oddsRow{font-size:.78rem}
+}
+@media(prefers-reduced-motion:reduce){#tiles button,.dial .arc{animation:none}}

@@ -2,11 +2,17 @@
 
 在 3D 地球上选择城市，查看 @thsottiaux 公告中的 Codex 重置时间，追踪镜像观测并导出手机日历。独立项目，与 OpenAI 无隶属关系。
 
-[打开网页版](https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/) · [16 秒竖屏介绍](https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/share.html) · [下载 MP4](https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/tibo-reset.mp4)
+[打开网页版](https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/) · [重置历史和概率](https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/#history) · [16 秒竖屏介绍](https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/share.html) · [下载 MP4](https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/tibo-reset.mp4)
 
 <a href="https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/share.html"><img src="public/tibo-cover.jpg" alt="下一次 Codex 重置，你这里是几点？" width="285"></a>
 
 手机扫描 [二维码](mobile-qr.png) 或使用首页的「手机使用」菜单。Safari 通过分享菜单添加到主屏幕，Android 在浏览器菜单中安装或添加到主屏幕。
+
+## 重置历史和概率
+
+热力图支持近 90 天、近 365 天和按年份查看。每列从周一开始，点击亮起的格子查看观测时间及原推，点击总次数打开按日期倒序排列的列表。手机上左右滑动可以浏览整年。按原推 ID 合并重复记录，个人添加的记录和未完成预告不计入历史。观测记录按所选城市的时区显示，只有日期的旧记录保留[镜像归档](https://codex-reset.com/api/timeline)的日期。热力图按观测时间归类，月历保留公告给出的预告时间。
+
+实验性预测来自 [codex-reset.com 的公开接口](https://codex-reset.com/api/forecast)。[模型说明](https://tiboreset.com/forecast)介绍了近期重置间隔、@thsottiaux 的明确暗示和公开承诺如何影响估计。24 和 48 小时都是「至少发生一次全球重置」的累计概率，两者不能相加。区间表示估计的不确定性，不能推断个人到账时间。网页单独轮询预测，预测过期 30 分钟或落后于新预告和观测时隐藏数值。预测不写入日历或地球仪。
 
 ## 时间与数据
 
@@ -14,7 +20,7 @@ Data: [codex-reset.com](https://codex-reset.com/) · [镜像开发文档](https:
 
 网页直接读取免费公开的 /api/feed，无需 X 账号、付费 API 或服务器密钥。页面在前台每 5 分钟检查一次，切回页面时会检查缓存是否到期。镜像服务负责后台归档。浏览器关闭时本应用不执行轮询或发送推送，重新打开时读取镜像能提供的近期公告与历史记录。点击动态旁的同步状态可以查看上次抓取时间、手动刷新或了解错误。请求遵守每分钟一次的限制和 Retry-After。浏览器离线时优先显示历史缓存，首次使用的备用数据取自 2026-12-30 的公开接口。
 
-只记录能识别时间的 @thsottiaux 重置公告与有明确观测时间的记录。预告时刻与观测时间分别显示。仅公布日期时使用太平洋日历日。模糊暗示、重置卡、单独的完成通报不产生精确时间标记。历史记录可能不完整。12 月 11 日的历史摘要缺少时刻，按[公开时间轴](https://recodex.lol/zh/timeline)补录。
+推文动态只记录能识别时间的 @thsottiaux 重置公告与有明确观测时间的记录。预告时刻与观测时间分别显示。仅公布日期时使用太平洋日历日。模糊暗示、重置卡、单独的完成通报不产生精确时间标记。历史记录可能不完整。12 月 11 日的历史摘要缺少时刻，按[公开时间轴](https://recodex.lol/zh/timeline)补录。
 
 地球仪、平面地图、搜索和世界巡航共用一条重置预告。城市标签依据该次重置发生时的时区和夏令时换算。尚无下次预告时显示「待预告」。最新一条明确给出时间的 Tibo 公告一旦到达预告时间，就会由倒计时切换到「本次重置 · 待确认」，直到有对应的完成记录或更新的公告。时间对照表中分列推文发布与预告时间。已观测记录保留原预告截止时间，镜像观察时刻另外标明。若全球观测挂在早期预告下，仅在同一个美西日期、同一全球范围、观测时间落在唯一一条正式推文发布与截止之间时关联，标注为「已观测」。它不能证明所有账户都已到账。没有后续预告时，点击「回看上次」可对照各城市的观测时刻。个人记录在当前浏览器中单独标注。
 

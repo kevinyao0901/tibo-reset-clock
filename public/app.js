@@ -1,5 +1,6 @@
 import { $, icon, node, pad, dayKey, parts, hm, offsetLabel, toInstant } from './ui.js';
 import { upcoming,resetText,awaiting,mapTitle } from './reset.js';
+import { mountInsights } from './insights.js';
 import { mountMap } from './map.js';
 import { monitor, read, save, manual, updateManual } from './data.js';
 
@@ -14,11 +15,12 @@ let old;try{old=localStorage.getItem('tibo-zone')}catch{}
 const forZone=z=>allZones.find(c=>c.zone===z);
 let current=allZones.find(c=>c.name===saved?.name&&c.zone===saved.zone)||
   forZone(old)||forZone(systemZone)||local;
-let map, source={events:[]}, events=[], nextEvent, cursor, currentDay, lastMinute, refresh;
+let map, source={events:[]}, events=[], calendarEvents=[], nextEvent, cursor, currentDay, lastMinute, refresh;
 let analog=read('tibo:analog',false), showAll=false, install;
 const today=()=>dayKey(Date.now(),current.zone);
 const lastObserved=()=>events.find(e=>e.verifiedAt&&e.source==='mirror');
-const eventDay=e=>e.type==='day'?e.date:dayKey(e.at,current.zone);
+const archived=e=>e.type==='archive';
+const eventDay=e=>e.type==='day'||archived(e)?e.date:dayKey(e.at,current.zone);
 const dateString=(key,year=false)=>{
   const [y,m,d]=key.split('-');
   return (year?y+' 年 ':'')+Number(m)+' 月 '+Number(d)+' 日';
@@ -30,7 +32,7 @@ const confirmed=e=>!!e.verifiedAt||e.type==='confirmed';
 const personal=e=>e.source==='manual';
 const suffix=e=>({before:' 前',around:' 左右',observed:' 观测到'}[e.precision]||'');
 const explanation=e=>e.id==='x-2138086935554113935'?'原推写了“by 6pm PST”，没有注明日期。发推时美西是 12 月 29 日 17:37，按当天 18:00 推算，相隔约 23 分钟。此前一条预告也指向美西 12 月 29 日。':e.detail;
-const fullTime=e=>dayOnly(e)?dateString(e.date)+'（太平洋时间）':when(e.at)+suffix(e);
+const fullTime=e=>archived(e)?dateString(e.date)+'（归档）':dayOnly(e)?dateString(e.date)+'（太平洋时间）':when(e.at)+suffix(e);
 const status=e=>personal(e)?'个人记录':e.verifiedAt?'已观测':confirmed(e)?'已确认':dayOnly(e)?'仅日期':Date.parse(e.at)>Date.now()?'预告':'待确认';
 const color=e=>personal(e)?'me':confirmed(e)?'ok':'';
 const credit=()=>link('Data: codex-reset.com','https://codex-reset.com/','credit');
@@ -141,7 +143,7 @@ function calendar(){
   const first=new Date(Date.UTC(y,m-1,1)),offset=(first.getUTCDay()+6)%7;
   const n=new Date(Date.UTC(y,m,0)).getUTCDate();
   const byDate=new Map();
-  for(const e of events){
+  for(const e of calendarEvents){
     const day=eventDay(e);
     if(!byDate.has(day))byDate.set(day,[]);
     byDate.get(day).push(e);
@@ -155,8 +157,8 @@ function calendar(){
     if(day.slice(0,7)!==cursor)b.classList.add('dim');
     if(day===today()){b.classList.add('today');b.setAttribute('aria-current','date')}
     if(e){
-      b.classList.add(personal(e)?'personal':confirmed(e)?'yes':'mark');
-      b.append(node('small','',items.length>1?items.length+' 条':dayOnly(e)?'待定':hm(e.at,current.zone)));
+      b.classList.add(archived(e)?'old':personal(e)?'personal':confirmed(e)?'yes':'mark');
+      b.append(node('small','',items.length>1?items.length+' 条':archived(e)?'归档':dayOnly(e)?'待定':hm(e.at,current.zone)));
     }
     b.title=day+(e?' · '+items.map(fullTime).join(' / '):'');
     b.setAttribute('aria-label',day+'，'+items.length+' 条重置记录');grid.append(b);
@@ -176,6 +178,14 @@ const summaries={
   'x-2131494304573215049':'OpenAI 周年重置'
 };
 function row(e){
+  if(archived(e)){
+    const b=button('',()=>insights.dayDetails(e.date,[e]),'row');
+    const mark=node('span','rowIcon');mark.innerHTML=icon('calendar');
+    const body=node('span');
+    body.append(node('strong','',e.title),node('small','',fullTime(e)+' · 仅日期'));
+    b.append(mark,body);b.insertAdjacentHTML('beforeend',icon('right'));
+    return b;
+  }
   const b=button('',()=>details(e),'row');
   const badge=node('span','badge '+color(e),status(e));
   const mark=node('span','rowIcon '+color(e));
@@ -191,7 +201,10 @@ function row(e){
 }
 function render(){
   events=[...manual(),...source.events].sort((a,b)=>(b.postedAt||b.at).localeCompare(a.postedAt||a.at));
-  tracker();calendar();feed();
+  const linked=new Set(events.flatMap(e=>[e.tweetUrl,e.previewUrl]));
+  const archive=(source.archive||[]).filter(e=>!linked.has(e.tweetUrl)&&e.date<=currentDay);
+  calendarEvents=[...events,...archive];
+  tracker();calendar();feed();insights.update(source,current);
 }
 function feed(){
   const list=$('#list');list.replaceChildren();
@@ -326,11 +339,12 @@ function phone(){
   if(install)box.append(button('安装到这台设备',async()=>{modal.close();await install.prompt();install=null},'primary'));
 }
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();install=e});
+const insights=mountInsights({open,button,link,credit,details,dateString,weekday});
 icons();updateDial();
 $('#close').onclick=()=>modal.close();
 modal.onclick=e=>{if(e.target===modal&&e.clientX>=0){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()}};
 $('#prev').onclick=()=>shift(-1);$('#next').onclick=()=>shift(1);
-$('#today').onclick=()=>{cursor=today().slice(0,7);calendar();showDay(today(),events.filter(e=>eventDay(e)===today()))};
+$('#today').onclick=()=>{cursor=today().slice(0,7);calendar();showDay(today(),calendarEvents.filter(e=>eventDay(e)===today()))};
 $('#all').onclick=()=>{showAll=!showAll;feed();if(!showAll)$('#timeline').scrollIntoView()};
 $('#pickZone').onclick=$('#mapSearch').onclick=picker;
 $('#addButton').onclick=()=>add();$('#phone').onclick=phone;
