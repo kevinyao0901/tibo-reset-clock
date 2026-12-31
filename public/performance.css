@@ -1,0 +1,68 @@
+.predictionLinks,.scoreTabs,.horizons,.scoreFigures,.scoreActions,.calHead,.receipt{display:flex;align-items:center}
+.predictionLinks{gap:13px;font-size:.81rem;color:var(--blue)}
+.predictionLinks a:hover{color:#fff}
+.performance{position:relative;margin-bottom:24px;padding-bottom:17px}
+.performance .panelTitle{margin-bottom:8px}
+.horizons{border:1px solid #2a405f;background:#091321;border-radius:10px;padding:3px}
+.horizons button{font-size:.875rem;color:#9eb3d3;padding:5px 16px;border-radius:7px}
+.horizons [aria-pressed=true]{color:#e2f4ff;background:#193b66;box-shadow:inset 0 0 0 1px #315888}
+.scoreTabs{gap:22px;border-bottom:1px solid var(--line)}
+.scoreTabs button{padding:10px 0;font-size:.91rem;color:#9db0cd;border-bottom:2px solid transparent}
+.scoreTabs .plain{margin-left:auto;color:var(--blue);font-size:.85rem}
+.scoreTabs button:hover,.scoreActions button:hover{color:white}
+.scoreTabs [aria-pressed=true]{border-color:var(--blue);color:#e9f1ff}
+.scoreArea{display:grid;grid-template-columns:1.02fr 1fr;gap:4%;align-items:center;padding:22px 0 15px;min-height:164px}
+.scoreScope,.verdict,.scoreActions,.receipt{color:#a6b6ce;font-size:.875rem;line-height:1.65}
+.scoreFigures{justify-content:space-between;gap:14px;margin:16px 0}
+.scoreStat{display:grid;gap:3px;font-size:.875rem}
+.scoreStat strong{font-weight:580;line-height:1.2;font-size:clamp(1.35rem,2vw,1.85rem);letter-spacing:-.04em}
+.scoreStat:last-child{color:#b4c3da}
+.performance .predicted{color:#80bbff}
+.performance .actual,.verdict strong{color:#55dfbb}
+.verdict strong.caution{color:#ffbf80}
+.calibration,.scoreArea>.receiptList{padding-left:8%;border-left:1px solid #213149}
+.calHead,.calRow{font-size:.875rem}
+.calHead{gap:16px;margin-bottom:10px}
+.calHead strong{margin-right:auto;font-weight:550}
+.calHead span::before{content:'';display:inline-block;width:8px;height:8px;background:currentColor;border-radius:2px;margin-right:6px}
+.calRow{display:grid;align-items:center;grid-template-columns:70px 1fr 56px 56px;gap:14px;margin-top:6px}
+.calRow span:not(.bucket){text-align:right}
+.bucket{font-size:.78rem;color:#bccce5}
+.bucket small{display:block;font-size:.75rem;color:#91a7c4}
+.tracks{background:repeating-linear-gradient(90deg,#2a3d57 0 1px,transparent 1px 20%);display:grid;gap:4px;padding:3px 0}
+.tracks i{height:6px;background:linear-gradient(90deg,#347ddc,#81bfff);border-radius:0 4px 4px 0}
+.tracks i+i{background:linear-gradient(90deg,#168b87,#52e3c6)}
+.scoreActions{justify-content:space-between;color:#92a6c4;font-size:.79rem;margin-bottom:15px;gap:12px}
+.scoreActions button{color:var(--blue);font-size:.84rem;flex-shrink:0;padding:5px 0}
+.waitingScore{display:block;font-size:1.35rem;font-weight:570;margin:12px 0 8px}
+.receipt{justify-content:space-between;padding:12px 0;gap:8px;font-size:.8rem;flex-wrap:wrap}
+.receipt+.receipt{border-top:1px solid var(--line)}
+.scoreLeft .receiptList{margin-top:14px}
+.performance .insightFoot{line-height:1.7;color:#a3b6d1;font-size:.8rem}
+@media(max-width:1150px){.performance{margin-bottom:16px}.calRow{gap:9px}.calibration,.scoreArea>.receiptList{padding-left:5%}}
+@media(max-width:920px){
+  .scoreArea{grid-template-columns:1fr;gap:20px}
+  .calibration,.scoreArea>.receiptList{padding:16px 0 0;border:0;border-top:1px solid var(--line)}
+  .receipt{padding:7px 0}
+}
+@media(max-width:740px){
+  .horizons button{padding:5px 10px;font-size:.82rem}
+  .scoreTabs{gap:16px}
+  .scoreTabs button,.scoreScope,.verdict{font-size:.84rem}
+  .scoreArea{padding:16px 0 12px;gap:14px}
+  .scoreFigures{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+  .scoreStat strong{font-size:1.4rem}
+  .calHead,.calRow{font-size:.8rem}
+  .calHead{gap:12px}
+  .calRow{grid-template-columns:57px 1fr 45px 45px;gap:7px}
+  .receipt{display:grid;grid-template-columns:1fr auto}
+  .receipt span:nth-child(even){text-align:right}
+  .scoreActions{font-size:.75rem}
+  .performance .insightFoot{font-size:.76rem}
+  .predictionLinks{gap:9px}
+}
+@media(max-width:380px){
+  .horizons button{padding:5px 8px}
+  .calRow{gap:5px}
+  .scoreTabs{gap:12px}
+}

@@ -8,11 +8,25 @@
 
 手机扫描 [二维码](mobile-qr.png) 或使用首页的「手机使用」菜单。Safari 通过分享菜单添加到主屏幕，Android 在浏览器菜单中安装或添加到主屏幕。
 
+English is the default language. Use **中文** or **English** in the header to switch languages. The dashboard and video page share the preference. The original promo video has Chinese captions.
+
+网页默认英文。点击顶部的「中文」或「English」即可切换，当前浏览器会记住语言与所选城市。
+
 ## 重置历史和概率
 
 热力图支持近 90 天、近 365 天和按年份查看。每列从周一开始，点击亮起的格子查看观测时间及原推，点击总次数打开按日期倒序排列的列表。手机上左右滑动可以浏览整年。按原推 ID 合并重复记录，个人添加的记录和未完成预告不计入历史。观测记录按所选城市的时区显示，只有日期的旧记录保留[镜像归档](https://codex-reset.com/api/timeline)的日期。热力图按观测时间归类，月历保留公告给出的预告时间。
 
 实验性预测来自 [codex-reset.com 的公开接口](https://codex-reset.com/api/forecast)。[模型说明](https://tiboreset.com/forecast)介绍了近期重置间隔、@thsottiaux 的明确暗示和公开承诺如何影响估计。24 和 48 小时都是「至少发生一次全球重置」的累计概率，两者不能相加。区间表示估计的不确定性，不能推断个人到账时间。网页单独轮询预测，预测过期 30 分钟或落后于新预告和观测时隐藏数值。预测不写入日历或地球仪。
+
+## [预测表现](https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/#accuracy)
+
+展示 24 和 48 小时内至少观测到一次全球重置的概率。预测误差用 Brier 分数衡量，取每条概率和二元结果之差的平方的均值，越小越好。分组对比图同时显示每组的样本量。CSV 中的概率范围为 0 到 1，未核对的结果留空。
+
+- **历史模拟**使用截至 2026-12-30 的 70 条归档及观测，按 UTC 合并成 69 个重置日。每天零点使用此前已完成的 8 个重置日间隔，按间隔结束距预测日的天数加权，半衰期 60 天。设加权平均间隔为 m 天，未来 d 天的概率为 1 − exp(−d/m)。基准为此前已结束的同长度窗口的经验发生率。未知日期按无记录处理，48 小时窗口重叠。无法还原历史 X 信号和服务方的精确公式。
+- **实测记录**来自 [GitHub Actions](https://github.com/kevinyao0901/tibo-reset-clock/actions/workflows/forecast-log.yml) 留存的[公开日志](https://github.com/kevinyao0901/tibo-reset-clock/blob/forecast-log/forecast-log.json)。计划每天 UTC 09:17 读取一次，无须打开网页。每个 UTC 日仅保留第一条有效样本，同步带信号的显示值和同一时间的模型基准。观测时间落在预测时刻之后、窗口末尾及以前即记为发生。结束后 24 至 72 小时内要有一次有效的数据核对。缺少核对、只有日期且无法判定是否发生时排除。镜像延迟、漏记或工作流中断都可能影响结果。
+- **镜像回测**单列服务方的 backtest 汇总值。公开接口没有注明预测时长或每次打分的明细，不能与上面两种结果直接比较。
+
+实测日志由脚本 `node scripts/record.mjs <JSON路径>` 更新。工作流只推送到独立的 forecast-log 分支。静态网站读取该文件，网络中断时保留已校验的本地记录和采样时间。日志仅包含公开预测和核对数据。
 
 ## 时间与数据
 

@@ -1,9 +1,9 @@
 {
-  "name": "Tibo Reset Clock · 重置时钟",
-  "short_name": "重置时钟",
-  "description": "在世界地图、时钟和日历上查看 Tibo 公告中的 Codex 重置时间。",
+  "name": "Tibo Reset Clock",
+  "short_name": "Tibo Reset",
+  "description": "Track Codex reset announcements, local times and forecasts.",
   "id": "/",
-  "lang": "zh-CN",
+  "lang": "en",
   "scope": "/",
   "start_url": "/",
   "display": "standalone",

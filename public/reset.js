@@ -1,3 +1,4 @@
+import {en,t,cityName} from './language.js';
 import { dayKey, parts } from './ui.js';
 
 const PACIFIC='America/Los_Angeles';
@@ -26,16 +27,16 @@ export function awaiting(event,now=Date.now()){
 }
 
 export function mapTitle(event){
-  if(event?.replay)return '上次观测';
-  if(event?.source==='manual')return '下次重置 · 个人记录';
-  return awaiting(event)?'本次重置 · 待确认':'下次重置';
+  if(event?.replay)return t("Last observed",'上次观测');
+  if(event?.source==='manual')return t("Next reset · Personal",'下次重置 · 个人记录');
+  return awaiting(event)?t("Reset · Pending",'本次重置 · 待确认'):t("Next reset",'下次重置');
 }
 
 export function resetStamp(event,zone){
-  if(!event)return {date:'',time:'待预告'};
-  if(event.type==='day')return {date:event.date.slice(5).replace('-','/')+' PT',time:'时间待定'};
+  if(!event)return {date:'',time:t("No ETA",'待预告')};
+  if(event.type==='day')return {date:event.date.slice(5).replace('-','/')+' PT',time:t("Time TBD",'时间待定')};
   const p=parts(event.at,zone);
-  const suffix=event.precision==='before'?' 前':event.precision==='around'?' 左右':'';
+  const suffix=event.precision==='before'?t(" deadline",' 前'):event.precision==='around'?t(" approx.",' 左右'):'';
   return {date:p.month+'/'+p.day,time:p.hour+':'+p.minute+suffix};
 }
 
@@ -49,6 +50,6 @@ export function markTime(btn,element,event,city){
   element.textContent=[stamp.date,stamp.time].filter(Boolean).join(' ');
   if(event?.at)element.dateTime=event.at;else element.removeAttribute('datetime');
   const caption=mapTitle(event);
-  btn.setAttribute('aria-label',city.name+' · '+caption+' '+element.textContent);
-  btn.title=city.name+' · '+caption+' '+element.textContent;
+  btn.setAttribute('aria-label',cityName(city)+' · '+caption+' '+element.textContent);
+  btn.title=cityName(city)+' · '+caption+' '+element.textContent;
 }

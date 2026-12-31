@@ -1,3 +1,4 @@
+import {en,t,cityName} from './language.js';
 import { $, node, icon, offsetLabel } from './ui.js';
 import { resetStamp,resetText,markTime,mapTitle } from './reset.js';
 import { read, save } from './data.js';
@@ -63,9 +64,9 @@ export function mountGlobe(land,cities,selectCity,current,expand,event){
   let enabled=intro||read('tibo:motion',!motion.matches);
   const toggle=$('#motion');
   function motionSwitch(){
-    const label=enabled?'暂停动效':'播放动效';
+    const label=enabled?t("Pause",'暂停动效'):t("Play",'播放动效');
     toggle.innerHTML=icon(enabled?'pause':'play')+'<span>'+label+'</span>';
-    toggle.title=enabled?label:'播放地球开场动画';
+    toggle.title=enabled?label:t("Play the globe intro",'播放地球开场动画');
     toggle.setAttribute('aria-label',label);
     toggle.classList.toggle('play',!enabled);toggle.hidden=false;
   }
@@ -242,7 +243,7 @@ export function mountGlobe(land,cities,selectCity,current,expand,event){
         const hot=c===focus;
         const btn=node('button','beacon'+(hot?' hot':''));
         const time=node('time');
-        btn.append(node('strong','',c.name),time);
+        btn.append(node('strong','',cityName(c)),time);
         btn.onclick=()=>selectCity(c);
         markTime(btn,time,event,c);layer.append(btn);
         const w=btn.offsetWidth,h=btn.offsetHeight;
@@ -357,7 +358,7 @@ export function mountGlobe(land,cities,selectCity,current,expand,event){
     const point=locate(e);tip.hidden=!point;
     if(!point)return;
     const {c,x,y}=point;
-    tip.textContent=c.name+' · '+mapTitle(event)+' '+resetText(event,c.zone);
+    tip.textContent=cityName(c)+' · '+mapTitle(event)+' '+resetText(event,c.zone);
     tip.style.left=clamp(x+12,0,W-tip.offsetWidth)+'px';tip.style.top=Math.max(0,y-35)+'px';
   };
   canvas.onpointerup=e=>{
@@ -376,7 +377,7 @@ export function mountGlobe(land,cities,selectCity,current,expand,event){
   function updateClock(){
     if(!tour)return;
     const stamp=resetStamp(event,focus.zone);
-    $('#place').textContent=focus.name+'　'+focus.en.toUpperCase();
+    $('#place').textContent=en?focus.en:focus.name+'　'+focus.en.toUpperCase();
     $('#tourLabel').textContent=mapTitle(event);
     $('#tourTime').textContent=stamp.time;
     $('#tourDate').textContent=[stamp.date,offsetLabel(focus.zone,event?.at)].filter(Boolean).join('　');
@@ -389,7 +390,7 @@ export function mountGlobe(land,cities,selectCity,current,expand,event){
   function hold(value){
     paused=value;
     $('#hold').innerHTML=icon(paused?'play':'pause');
-    $('#hold').setAttribute('aria-label',paused?'继续巡航':'暂停巡航');
+    $('#hold').setAttribute('aria-label',paused?t("Resume tour",'继续巡航'):t("Pause tour",'暂停巡航'));
     wake();
   }
   function run(on){

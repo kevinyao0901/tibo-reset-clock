@@ -1,6 +1,7 @@
-const NAME='tibo-reset-v7-1';
-const FILES=['/','/index.html','/manifest.webmanifest','/app.js?v=7','/style.css?v=7','/ui.js','/map.js','/globe.js','/sun.js','/planet.js','/reset.js','/earth-day.jpg','/earth-night.jpg','/data.js',
-  '/insights.css','/history.js','/insights.js','/lib/forecast.mjs',
+const NAME='tibo-reset-v9-1';
+const FILES=['/','/index.html','/manifest.webmanifest','/app.js?v=9','/style.css?v=7','/ui.js','/map.js','/globe.js','/sun.js','/planet.js','/reset.js','/earth-day.jpg','/earth-night.jpg','/data.js',
+  '/insights.css','/history.js','/insights.js?v=9','/lib/forecast.mjs','/lib/performance.mjs',
+  '/performance.js','/performance.css','/language.js','/language.css','/forecast-log.json','/replay.json',
   '/lib/parse.mjs','/lib/mirror.mjs','/seed.json','/land.json','/cities.json','/inter.woff2','/mobile-qr.svg',
   '/icon.svg','/icon-192.png','/icon-512.png','/apple-touch-icon.png'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{

@@ -1,32 +1,36 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#070c17">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="description" content="在世界地图上选择时区，查看 Tibo 公告、Codex 历史重置热力图与未来 24 和 48 小时的重置概率。">
+  <meta name="description" content="Explore Codex reset times by city, browse historical resets and check 24-hour and 48-hour forecasts.">
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css?v=7">
   <link rel="stylesheet" href="/insights.css">
+  <link rel="stylesheet" href="/performance.css">
   <link rel="preload" href="/earth-night.jpg" as="image">
   <link rel="preload" href="/earth-day.jpg" as="image">
-  <meta property="og:title" content="Tibo Reset · 全球重置时钟">
-  <meta property="og:description" content="在地球仪上选择城市，查看各地的 Codex 重置时间。">
+  <meta property="og:title" content="Tibo Reset · Global reset clock">
+  <meta property="og:description" content="Select a city on the globe to see local Codex reset times.">
   <meta property="og:image" content="https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/tibo-cover.jpg">
-  <title>Tibo Reset · 全球重置时钟</title>
+  <title>Tibo Reset · Global reset clock</title>
+  <link rel="stylesheet" href="/language.css">
+  <script type="module" src="/language.js"></script>
 </head>
 <body>
   <header id="top">
     <div class="wrap bar">
       <a class="brand" href="#top"><img src="/icon.svg" width="40" height="40" alt="">Tibo Reset</a>
-      <nav aria-label="主导航"><a href="#top" class="active">总览</a><a href="#history">重置历史</a><a href="#calendar">重置日历</a><a href="#timeline">推文动态</a><a href="/share.html">分享短片</a></nav>
+      <nav aria-label="Main navigation"><a href="#top" class="active">Overview</a><a href="#history">History</a><a href="#calendar">Calendar</a><a href="#timeline">Posts</a><a href="/share.html">Video</a></nav>
       <div class="tools">
-        <button id="phone" class="plain" aria-label="手机使用" title="手机使用"><i data-icon="phone"></i><span>手机使用</span></button>
-        <button class="add" id="addButton"><i data-icon="plus"></i>添加记录</button>
+        <button id="language" type="button" lang="mul" aria-label="Switch to Chinese">中文</button>
+        <button id="phone" class="plain" aria-label="Mobile" title="Mobile"><i data-icon="phone"></i><span>Mobile</span></button>
+        <button class="add" id="addButton"><i data-icon="plus"></i>Add reset</button>
       </div>
     </div>
   </header>
@@ -34,61 +38,61 @@
     <div class="hero">
       <canvas class="stars" aria-hidden="true"></canvas>
       <div class="wrap stage">
-        <section class="watch" aria-label="当前时间与最近重置">
+        <section class="watch" aria-label="Local time and upcoming reset">
           <div class="local">
-            <button class="city" id="pickZone" aria-label="选择城市和时区"><i data-icon="pin"></i><span id="cityName">本地时间</span><i data-icon="down"></i></button>
+            <button class="city" id="pickZone" aria-label="Choose city and time zone"><i data-icon="pin"></i><span id="cityName">Local time</span><i data-icon="down"></i></button>
             <span id="utcOffset"></span>
           </div>
           <div class="now">
             <h1 id="time"><span id="hm">--:--</span><span id="ss">:--</span></h1>
-            <button id="dialToggle" title="切换指针时钟" aria-label="切换指针时钟"><i data-icon="clock"></i></button>
+            <button id="dialToggle" title="Use analog clock" aria-label="Use analog clock"><i data-icon="clock"></i></button>
             <div id="dial" hidden aria-hidden="true"><b></b><b></b><b></b></div>
           </div>
           <p id="dateLine"></p>
           <div class="scale" aria-hidden="true"><b></b><i></i><span>00</span><span>15</span><span>30</span><span>45</span><span>60</span></div>
           <div id="tracking">
-            <div class="trackLabel"><i data-icon="repeat"></i><h2 id="trackerTitle">下次重置</h2><span id="eventTag" hidden></span></div>
-            <div id="nextTitle">正在读取重置公告</div>
+            <div class="trackLabel"><i data-icon="repeat"></i><h2 id="trackerTitle">Next reset</h2><span id="eventTag" hidden></span></div>
+            <div id="nextTitle">Loading reset announcements…</div>
             <div id="nextDetail"></div>
           </div>
         </section>
-        <section id="map" aria-label="世界时区地图">
+        <section id="map" aria-label="World time zones">
           <div id="orb">
-            <canvas id="sky" aria-label="拖动旋转地球，点击城市切换时区"></canvas>
+            <canvas id="sky" aria-label="Drag to rotate the globe and select a city to change time zones"></canvas>
             <div id="sites"></div>
             <div id="peek" class="tooltip" hidden></div>
           </div>
           <div class="mapArea" hidden>
-            <canvas id="earth" aria-label="点击地图切换到附近城市的时区，或用城市搜索精确选择"></canvas>
+            <canvas id="earth" aria-label="Select the nearest city on the map or search for a precise time zone"></canvas>
             <div id="points"></div>
             <div class="tooltip" id="hoverCity" hidden></div>
           </div>
-          <div id="mapKey"><i data-icon="repeat"></i><span>下次重置</span><button id="replay" hidden>回看上次</button></div>
-          <button id="motion" aria-label="播放动效" title="播放地球开场动画" hidden><i data-icon="play"></i>播放动效</button>
+          <div id="mapKey"><i data-icon="repeat"></i><span>Next reset</span><button id="replay" hidden>Last reset</button></div>
+          <button id="motion" aria-label="Play" title="Play the globe intro" hidden><i data-icon="play"></i>Play</button>
           <div class="tourHUD" hidden>
-            <div class="tourTop"><span><i data-icon="globe"></i> TIBO RESET　/　世界巡航</span><button id="endTour" aria-label="结束巡航"><i data-icon="close"></i></button></div>
+            <div class="tourTop"><span><i data-icon="globe"></i> TIBO RESET　/　WORLD TOUR</span><button id="endTour" aria-label="End tour"><i data-icon="close"></i></button></div>
             <div class="tourDetails">
               <div id="place"></div>
-              <div id="tourLabel">下次重置</div>
+              <div id="tourLabel">Next reset</div>
               <div id="tourTime"></div>
               <div id="tourDate"></div>
             </div>
             <div class="deck">
-              <button id="backCity" aria-label="上一站"><i data-icon="left"></i></button>
-              <button id="hold" aria-label="暂停巡航"><i data-icon="pause"></i></button>
-              <button id="nextCity" aria-label="下一站"><i data-icon="right"></i></button>
-              <button id="choose">使用此时区</button>
+              <button id="backCity" aria-label="Previous city"><i data-icon="left"></i></button>
+              <button id="hold" aria-label="Pause tour"><i data-icon="pause"></i></button>
+              <button id="nextCity" aria-label="Next city"><i data-icon="right"></i></button>
+              <button id="choose">Use this zone</button>
             </div>
             <div id="progress"></div>
           </div>
           <div class="mapFoot">
-            <button id="tour" title="全屏查看各地重置时间"><i data-icon="play"></i>世界巡航</button>
-            <button id="mode" class="plain" aria-label="平面地图"><i data-icon="map"></i><span>平面地图</span></button>
-            <button id="mapSearch" class="plain"><i data-icon="search"></i>搜索城市</button>
+            <button id="tour" title="Explore reset times in full screen"><i data-icon="play"></i>World tour</button>
+            <button id="mode" class="plain" aria-label="Flat map"><i data-icon="map"></i><span>Flat map</span></button>
+            <button id="mapSearch" class="plain"><i data-icon="search"></i>Find city</button>
             <div class="mapTools">
-              <button id="zoomOut" aria-label="缩小地图" title="缩小地图"><i data-icon="minus"></i></button>
-              <button id="zoomIn" aria-label="放大地图" title="放大地图"><i data-icon="plus"></i></button>
-              <button id="expand" aria-label="展开地图" title="展开地图"><i data-icon="expand"></i></button>
+              <button id="zoomOut" aria-label="Zoom out" title="Zoom out"><i data-icon="minus"></i></button>
+              <button id="zoomIn" aria-label="Zoom in" title="Zoom in"><i data-icon="plus"></i></button>
+              <button id="expand" aria-label="Expand map" title="Expand map"><i data-icon="expand"></i></button>
             </div>
           </div>
         </section>
@@ -97,81 +101,100 @@
     <div class="wrap insights">
       <section class="panel" id="history" aria-labelledby="historyTitle">
         <div class="panelTitle">
-          <h2 id="historyTitle"><i data-icon="tiles"></i>重置历史</h2>
-          <button id="historyList" class="plain" aria-label="查看重置历史列表"><span id="historyCount">读取中</span><i data-icon="right"></i></button>
-          <select id="period" aria-label="重置历史时间范围">
-            <option value="365">近 365 天</option>
-            <option value="90">近 90 天</option>
+          <h2 id="historyTitle"><i data-icon="tiles"></i>History</h2>
+          <button id="historyList" class="plain" aria-label="View reset history"><span id="historyCount">Loading</span><i data-icon="right"></i></button>
+          <select id="period" aria-label="History range">
+            <option value="365">365 days</option>
+            <option value="90">90 days</option>
           </select>
         </div>
         <div class="heatChart">
-          <div class="dayAxis" aria-hidden="true"><span>一</span><span>三</span><span>五</span><span>日</span></div>
-          <div id="heatScroll" role="region" aria-label="历史热力图，可左右滚动" tabindex="0">
+          <div class="dayAxis" aria-hidden="true"><span>M</span><span>W</span><span>F</span><span>S</span></div>
+          <div id="heatScroll" role="region" aria-label="Scroll the reset heatmap horizontally" tabindex="0">
             <div id="heat">
               <div id="months" aria-hidden="true"></div>
-              <div id="tiles" role="group" aria-label="选择有重置记录的日期"></div>
+              <div id="tiles" role="group" aria-label="Choose a day with a reset"></div>
             </div>
           </div>
         </div>
         <div class="heatNote">
           <span id="heatHint"></span>
-          <div class="heatKey"><span class="empty">无记录</span><span class="archived">仅日期</span><span class="measured">已观测</span><span class="multi">多次</span></div>
+          <div class="heatKey"><span class="empty">None</span><span class="archived">Date only</span><span class="measured">Observed</span><span class="multi">Multiple</span></div>
         </div>
         <div class="insightFoot">
-          <button id="historyInfo" class="plain">记录说明<i data-icon="right"></i></button>
+          <button id="historyInfo" class="plain">Reading the chart<i data-icon="right"></i></button>
           <a class="credit" href="https://codex-reset.com/" target="_blank" rel="noopener noreferrer">Data: codex-reset.com</a>
         </div>
       </section>
       <section class="panel" id="forecast" aria-labelledby="forecastTitle">
         <div class="panelTitle">
-          <h2 id="forecastTitle"><i data-icon="pulse"></i>重置概率</h2>
-          <button class="plain" id="method">预测依据<i data-icon="right"></i></button>
+          <h2 id="forecastTitle"><i data-icon="pulse"></i>Reset odds</h2>
+          <div class="predictionLinks"><button class="plain" id="method">Method</button><a href="#accuracy">Track record</a></div>
         </div>
         <div id="odds" aria-live="polite"></div>
         <div class="insightFoot">
-          <span id="forecastTime">实验性预测</span>
+          <span id="forecastTime">Experimental forecast</span>
           <a class="credit" href="https://codex-reset.com/" target="_blank" rel="noopener noreferrer">Data: codex-reset.com</a>
         </div>
       </section>
     </div>
+    <section class="wrap panel performance" id="accuracy" aria-labelledby="accuracyTitle">
+      <div class="panelTitle">
+        <h2 id="accuracyTitle"><i data-icon="pulse"></i>Forecast performance</h2>
+        <div class="horizons" role="group" aria-label="Forecast horizon">
+          <button type="button" aria-pressed="true" id="score24">24 hours</button>
+          <button type="button" aria-pressed="false" id="score48">48 hours</button>
+        </div>
+      </div>
+      <div class="scoreTabs" role="group" aria-label="Evaluation series">
+        <button type="button" id="replayTab" aria-pressed="true">Historical replay</button>
+        <button type="button" id="liveTab" aria-pressed="false">Live record</button>
+        <button type="button" class="plain" id="scoreHelp">Scoring guide</button>
+      </div>
+      <div id="scoreBody" aria-live="polite"><p class="subtle">Loading forecast records…</p></div>
+      <div class="insightFoot">
+        <span id="providerScore">Waiting for the provider’s backtest</span>
+        <a class="credit" href="https://codex-reset.com/" target="_blank" rel="noopener noreferrer">Data: codex-reset.com</a>
+      </div>
+    </section>
     <div class="wrap dashboard">
       <section class="panel" id="calendar">
-        <div class="panelTitle"><h2><i data-icon="calendar"></i>重置日历</h2>
-          <div class="pager"><button id="prev" aria-label="上个月"><i data-icon="left"></i></button><span id="month"></span><button id="next" aria-label="下个月"><i data-icon="right"></i></button><button id="today">今天</button></div>
+        <div class="panelTitle"><h2><i data-icon="calendar"></i>Calendar</h2>
+          <div class="pager"><button id="prev" aria-label="Previous month"><i data-icon="left"></i></button><span id="month"></span><button id="next" aria-label="Next month"><i data-icon="right"></i></button><button id="today">Today</button></div>
         </div>
-        <div class="week" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+        <div class="week" aria-hidden="true"><span>M</span><span>Tu</span><span>W</span><span>Th</span><span>F</span><span>Sa</span><span>S</span></div>
         <div id="grid"></div>
-        <div class="legend"><span>已观测</span><span>重置预告</span><span>个人记录</span><span class="old">归档</span></div>
+        <div class="legend"><span>Observed</span><span>Announced</span><span>Personal</span><span class="old">Archived</span></div>
       </section>
       <section class="panel" id="timeline">
-        <div class="panelTitle"><h2><i data-icon="broadcast"></i>推文动态</h2>
-          <button class="sync" id="sync" aria-label="查看同步状态"><b></b><span>连接中</span><i data-icon="refresh"></i></button>
+        <div class="panelTitle"><h2><i data-icon="broadcast"></i>Posts</h2>
+          <button class="sync" id="sync" aria-label="Check sync status"><b></b><span>Connecting</span><i data-icon="refresh"></i></button>
         </div>
         <div class="feed" id="list"></div>
-        <div class="feedEnd"><a href="https://codex-reset.com/" target="_blank" rel="noopener">Data: codex-reset.com</a><button class="plain" id="all">全部动态<i data-icon="right"></i></button></div>
+        <div class="feedEnd"><a href="https://codex-reset.com/" target="_blank" rel="noopener">Data: codex-reset.com</a><button class="plain" id="all">All posts<i data-icon="right"></i></button></div>
       </section>
     </div>
   </main>
-  <footer class="wrap"><span>独立制作 · 非 OpenAI 官方产品</span><a href="https://github.com/kevinyao0901/tibo-reset-clock" target="_blank" rel="noopener">GitHub</a><a class="nasa" href="https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/" target="_blank" rel="noopener">Imagery · NASA Earth Observatory</a><a href="https://x.com/thsottiaux" target="_blank" rel="noopener"><i data-icon="x"></i>@thsottiaux</a></footer>
+  <footer class="wrap"><span>Independent project · Unaffiliated with OpenAI</span><a href="https://github.com/kevinyao0901/tibo-reset-clock" target="_blank" rel="noopener">GitHub</a><a class="nasa" href="https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/" target="_blank" rel="noopener">Imagery · NASA Earth Observatory</a><a href="https://x.com/thsottiaux" target="_blank" rel="noopener"><i data-icon="x"></i>@thsottiaux</a></footer>
 
   <dialog id="modal" aria-labelledby="modalTitle">
-    <div class="dialogHead"><h2 id="modalTitle"></h2><button aria-label="关闭" id="close"><i data-icon="close"></i></button></div>
+    <div class="dialogHead"><h2 id="modalTitle"></h2><button aria-label="Close" id="close"><i data-icon="close"></i></button></div>
     <div id="content"></div>
   </dialog>
   <template id="zoneTemplate">
-    <div class="searchBox"><i data-icon="search"></i><input type="search" placeholder="搜索城市、时区或 UTC 偏移" aria-label="搜索城市或时区" autocomplete="off"></div>
+    <div class="searchBox"><i data-icon="search"></i><input type="search" placeholder="Search by city, time zone or UTC offset" aria-label="Search for a city or time zone" autocomplete="off"></div>
     <div id="zones"></div>
   </template>
   <template id="entryTemplate">
     <form id="addForm">
-      <label>标题<input name="title" required maxlength="80" placeholder="例如，Codex 额度重置"></label>
-      <label>重置时间 <span id="formZone"></span><input name="time" type="datetime-local" required></label>
-      <label>时间类型<select name="kind"><option value="at">指定时间</option><option value="before">最晚时间</option><option value="around">大致时间</option><option value="confirmed">已确认的重置时间</option></select></label>
-      <label>推文链接<input name="url" required type="url" placeholder="https://x.com/thsottiaux/status/…"></label>
-      <p class="subtle">记录仅保存在当前浏览器。</p><button type="submit" class="primary">保存到日历</button>
+      <label>Title<input name="title" required maxlength="80" placeholder="e.g. Codex reset"></label>
+      <label>Reset time <span id="formZone"></span><input name="time" type="datetime-local" required></label>
+      <label>Time precision<select name="kind"><option value="at">Exact time</option><option value="before">Deadline</option><option value="around">Approximate time</option><option value="confirmed">Confirmed reset</option></select></label>
+      <label>Post URL<input name="url" required type="url" placeholder="https://x.com/thsottiaux/status/…"></label>
+      <p class="subtle">Saved in this browser only.</p><button type="submit" class="primary">Save to calendar</button>
     </form>
   </template>
   <div id="toast" role="status"></div>
-  <script type="module" src="/app.js?v=7"></script>
+  <script type="module" src="/app.js?v=9"></script>
 </body>
 </html>

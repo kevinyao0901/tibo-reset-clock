@@ -1,3 +1,4 @@
+import {t} from './language.js';
 const button = document.getElementById('copy');
 const field = document.getElementById('link');
 const label = button.querySelector('span');
@@ -9,13 +10,13 @@ button.addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText(url);
     field.hidden = true;
-    label.textContent = '已复制';
+    label.textContent = t("Copied",'已复制');
   } catch {
     field.value = url;
     field.hidden = false;
     field.focus();
     field.select();
-    label.textContent = '请手动复制';
+    label.textContent = t("Copy manually",'请手动复制');
   }
-  reset = setTimeout(() => { label.textContent = '复制链接'; }, 2500);
+  reset = setTimeout(() => { label.textContent = t("Copy link",'复制链接'); }, 2500);
 });

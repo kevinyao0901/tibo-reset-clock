@@ -77,3 +77,13 @@ test('Recorder preserves original odds, requires fresh data and keeps verified g
   assert.throws(()=>appendSnapshot(seed,raw,{...feed,stale:true},t+24*hours));
   assert.throws(()=>appendSnapshot(seed,raw,feed,t+25*hours));
 });
+
+test('CSV includes each horizon, numeric probabilities and a blank result while pending',async()=>{
+  const {performanceCsv}=await import('../lib/performance.mjs');
+  const days=resetDays(file('data/seed.json'),file('data/archive.json').entries.map(e=>archiveDay(e.id,e.date)));
+  const csv=performanceCsv(replay(days,'2026-12-30',48),48,false).split('\r\n');
+  assert.equal(csv.length,301);assert.equal(csv[1].split(',')[1],'48');
+  assert.equal(csv.at(-1).split(',')[0],'2026-12-29T00:00:00Z');
+  const future=performanceCsv(recorded(seed,24,t+hours),24,true).split('\r\n');
+  assert.equal(future.length,2);assert.ok(future[1].endsWith(',0.5,0.11,,pending'));
+});

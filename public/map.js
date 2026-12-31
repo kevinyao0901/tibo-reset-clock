@@ -1,3 +1,4 @@
+import {en,t,cityName} from './language.js';
 import { $, node, icon } from './ui.js';
 import { markTime, resetText, mapTitle } from './reset.js';
 
@@ -89,7 +90,7 @@ export function mountMap(land, cities, selectCity, current, event, last) {
       const b=node('button','marker'+(selected?' chosen':'')+(c===home?' origin':''));
       b.style.left=x+'px';b.style.top=y+'px';
       b.dataset.city=c.name;
-      const tag=node('span','tag'), name=node('strong','',c.name),time=node('time');
+      const tag=node('span','tag'), name=node('strong','',cityName(c)),time=node('time');
       markTime(b,time,event,c);
       tag.append(name,time); b.append(tag); layer.append(b);
       const tw=tag.offsetWidth, th=tag.offsetHeight, gap=selected?16:12;
@@ -171,7 +172,7 @@ export function mountMap(land, cities, selectCity, current, event, last) {
     const point=locate(e);hint.hidden=!point;
     if(!point)return;
     const {c,x,y}=point;
-    hint.textContent=c.name+' · '+mapTitle(event)+' '+resetText(event,c.zone);
+    hint.textContent=cityName(c)+' · '+mapTitle(event)+' '+resetText(event,c.zone);
     hint.style.left=clamp(x+16,0,W-hint.offsetWidth)+'px';hint.style.top=Math.max(0,y-38)+'px';
   };
   canvas.onpointerup=e=>{
@@ -191,7 +192,7 @@ export function mountMap(land, cities, selectCity, current, event, last) {
   const historyButton=$('#replay');
   function caption(){
     historyButton.hidden=(!replay&&!!event)||!last;
-    historyButton.textContent=replay?'返回下次':'回看上次';
+    historyButton.textContent=replay?t("Next reset",'返回下次'):t("Last reset",'回看上次');
     $('#mapKey span').textContent=mapTitle(event);
     panel.classList.toggle('pending-reset',!event);
   }
@@ -210,7 +211,7 @@ export function mountMap(land, cities, selectCity, current, event, last) {
     spherical=!spherical;
     $('.mapArea').hidden=spherical;$('#orb').hidden=!spherical;
     $('#tour').hidden=!spherical;
-    const btn=$('#mode'),name=spherical?'平面地图':'3D 地球';
+    const btn=$('#mode'),name=spherical?t("Flat map",'平面地图'):t("Globe",'3D 地球');
     btn.innerHTML=icon(spherical?'map':'globe')+'<span>'+name+'</span>';
     btn.setAttribute('aria-label',name);
     hint.hidden=true;globe.active(spherical);
@@ -219,7 +220,7 @@ export function mountMap(land, cities, selectCity, current, event, last) {
   function expand(open){
     panel.classList.toggle('full',open);document.body.classList.toggle('expanded',open);
     const btn=$('#expand');btn.innerHTML=icon(open?'collapse':'expand');
-    btn.title=open?'收起地图':'展开地图';btn.setAttribute('aria-label',btn.title);
+    btn.title=open?t("Collapse map",'收起地图'):t("Expand map",'展开地图');btn.setAttribute('aria-label',btn.title);
     size();
   }
   $('#expand').onclick=()=>expand(!panel.classList.contains('full'));
