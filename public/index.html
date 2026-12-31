@@ -20,6 +20,7 @@
   <meta property="og:image" content="https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/tibo-cover.jpg">
   <title>Tibo Reset · Global reset clock</title>
   <link rel="stylesheet" href="/language.css">
+  <link rel="stylesheet" href="/comparison.css">
   <script type="module" src="/language.js"></script>
 </head>
 <body>
@@ -55,6 +56,10 @@
             <div id="nextTitle">Loading reset announcements…</div>
             <div id="nextDetail"></div>
           </div>
+          <a id="mascot" href="#accuracy" aria-label="Explore reset predictions with cartoon Tibo">
+            <img src="/tibo.png" width="160" height="110" alt="">
+            <span><small>HISTORY + X</small><strong>Reset forecast <i data-icon="right"></i></strong></span>
+          </a>
         </section>
         <section id="map" aria-label="World time zones">
           <div id="orb">
@@ -147,7 +152,8 @@
         </div>
       </div>
       <div class="scoreTabs" role="group" aria-label="Evaluation series">
-        <button type="button" id="replayTab" aria-pressed="true">Historical replay</button>
+        <button type="button" id="compareTab" aria-pressed="true">Models</button>
+        <button type="button" id="replayTab" aria-pressed="false">Historical replay</button>
         <button type="button" id="liveTab" aria-pressed="false">Live record</button>
         <button type="button" class="plain" id="scoreHelp">Scoring guide</button>
       </div>
@@ -195,6 +201,6 @@
     </form>
   </template>
   <div id="toast" role="status"></div>
-  <script type="module" src="/app.js?v=9"></script>
+  <script type="module" src="/app.js?v=10"></script>
 </body>
 </html>

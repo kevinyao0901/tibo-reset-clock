@@ -1,7 +1,7 @@
 import {en,t,cityName} from './language.js';
 import { $, icon, node, pad, dayKey, parts, hm, offsetLabel, toInstant } from './ui.js';
 import { upcoming,resetText,awaiting,mapTitle } from './reset.js';
-import { mountInsights } from './insights.js?v=9';
+import { mountInsights } from './insights.js?v=10';
 import { mountMap } from './map.js';
 import { monitor, read, save, manual, updateManual } from './data.js';
 

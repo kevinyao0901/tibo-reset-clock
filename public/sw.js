@@ -1,6 +1,7 @@
-const NAME='tibo-reset-v9-1';
-const FILES=['/','/index.html','/manifest.webmanifest','/app.js?v=9','/style.css?v=7','/ui.js','/map.js','/globe.js','/sun.js','/planet.js','/reset.js','/earth-day.jpg','/earth-night.jpg','/data.js',
-  '/insights.css','/history.js','/insights.js?v=9','/lib/forecast.mjs','/lib/performance.mjs',
+const NAME='tibo-reset-v10-1';
+const FILES=['/','/index.html','/manifest.webmanifest','/app.js?v=10','/style.css?v=7','/ui.js','/map.js','/globe.js','/sun.js','/planet.js','/reset.js','/earth-day.jpg','/earth-night.jpg','/data.js',
+  '/insights.css','/history.js','/insights.js?v=10','/lib/forecast.mjs','/lib/performance.mjs',
+  '/comparison.js','/comparison.css','/lib/models.mjs','/lib/signals.mjs','/tibo.png',
   '/performance.js','/performance.css','/language.js','/language.css','/forecast-log.json','/replay.json',
   '/lib/parse.mjs','/lib/mirror.mjs','/seed.json','/land.json','/cities.json','/inter.woff2','/mobile-qr.svg',
   '/icon.svg','/icon-192.png','/icon-512.png','/apple-touch-icon.png'];

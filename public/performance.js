@@ -1,3 +1,5 @@
+import {comparison} from './comparison.js';
+import {experiment} from './lib/models.mjs';
 import {t} from './language.js';
 import {$,node} from './ui.js';
 import {replay,recorded,summarize,validLog,performanceCsv} from './lib/performance.mjs';
@@ -47,7 +49,7 @@ function download(rows,hours,live){
 }
 
 export function mountPerformance({open,link,credit}){
-  let hours=24,live=false,dataset,log,provider,started=false,loading=true;
+  let hours=24,live=false,compare=true,report,feed,dataset,log,provider,started=false,loading=true;
   const body=$('#scoreBody');
   const statsFor=h=>live?recorded(log,h):replay(dataset.days,dataset.through,h);
 
@@ -60,11 +62,16 @@ export function mountPerformance({open,link,credit}){
   }
   function show(){
     for(const h of [24,48])$('#score'+h).setAttribute('aria-pressed',String(hours===h));
-    $('#replayTab').setAttribute('aria-pressed',String(!live));
+    $('#compareTab').setAttribute('aria-pressed',String(compare));
+    $('#replayTab').setAttribute('aria-pressed',String(!live&&!compare));
     $('#liveTab').setAttribute('aria-pressed',String(live));
     showProvider();
     if(live?!log:!dataset){
       body.replaceChildren(node('p','subtle',loading?t("Loading forecast records…",'正在读取预测记录…'):t("Records unavailable. Try again later.",'记录暂时不可用，请稍后重试。')));return;
+    }
+    if(compare){
+      if(!report){body.replaceChildren(node('p','subtle',t('Model data unavailable. Refresh to retry.','模型数据暂不可用，请刷新重试。')));return}
+      body.replaceChildren(comparison({dataset,report,hours,feed,log,open,link}));return;
     }
     const rows=statsFor(hours),s=summarize(rows);
     const area=node('div','scoreArea'),left=node('div','scoreLeft');
@@ -129,14 +136,15 @@ export function mountPerformance({open,link,credit}){
       link(t("Live record",'实测记录'),repo+'/blob/forecast-log/forecast-log.json'));
     box.append(links);
   };
-  $('#replayTab').onclick=()=>{live=false;show()};
-  $('#liveTab').onclick=()=>{live=true;show()};
+  $('#mascot').onclick=$('#compareTab').onclick=()=>{compare=true;live=false;show()};
+  $('#replayTab').onclick=()=>{compare=false;live=false;show()};
+  $('#liveTab').onclick=()=>{compare=false;live=true;show()};
   for(const h of [24,48])$('#score'+h).onclick=()=>{hours=h;show()};
 
   function adopt(data){
     if(!validLog(data)||!data.forecasts.length||!data.checks.length||
       log&&data.forecasts.length<=log.forecasts.length)return;
-    log=data;showProvider();if(live)show();
+    log=data;showProvider();if(live||compare&&report)show();
   }
   async function refresh(){
     if(document.hidden||!navigator.onLine)return;
@@ -150,7 +158,7 @@ export function mountPerformance({open,link,credit}){
   async function start(){
     try{adopt(JSON.parse(localStorage.getItem(cache)))}catch{}
     await Promise.allSettled([
-      get('/replay.json').then(data=>{if(Array.isArray(data?.days))dataset=data}),
+      get('/replay.json').then(data=>{if(Array.isArray(data?.days)){dataset=data;if(data.posts)report=experiment(data)}}),
       get('/forecast-log.json').then(adopt)
     ]);
     loading=false;show();refresh();
@@ -158,8 +166,11 @@ export function mountPerformance({open,link,credit}){
     window.addEventListener('online',refresh);
     document.addEventListener('visibilitychange',()=>{if(!document.hidden&&live)show()});
   }
-  return forecast=>{
+  return (forecast,source)=>{
+    const refreshTrial=source!==feed||feed?.signals&&Date.now()-Date.parse(feed.fetchedAt)>1800000;
+    feed=source;
     provider=forecast?.backtest;showProvider();
+    if(compare&&report&&refreshTrial)show();
     if(!started){started=true;start()}
   };
 }

@@ -12,6 +12,30 @@ English is the default language. Use **中文** or **English** in the header to 
 
 网页默认英文。点击顶部的「中文」或「English」即可切换，当前浏览器会记住语言与所选城市。
 
+## [Forecast models](https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/#accuracy)
+
+Tap the illustrated RESET button to compare seven forecasts. The button opens the dashboard and has no effect on account limits. Run `node scripts/backtest.mjs` to reproduce the comparison offline. Download the row-level CSV from **Models** to inspect individual cutoffs, outcomes and X post links.
+
+| Model | 24h Brier (59 starts) | 48h Brier (58 starts) |
+| --- | ---: | ---: |
+| Weighted history + X mentions | **0.1185** | 0.1989 |
+| Weighted history + open announcements | 0.1239 | 0.2052 |
+| Weekday frequency | 0.1297 | **0.1679** |
+| All-time frequency | 0.1297 | 0.1688 |
+| Weighted history | 0.1404 | 0.2170 |
+| Last 30 windows | 0.1493 | 0.2468 |
+| Last 8 intervals | 0.1964 | 0.3315 |
+
+Lower Brier scores mean smaller squared probability errors. The archive contains 69 distinct reset dates through December 30, 2026. Historical frequencies use completed UTC days. Weekday and rolling estimates include 10 and 5 observations at the all-time rate respectively. Weighted history uses exponential decay with a 21-day half-life. The interval method estimates the waiting time from the latest eight gaps. At each cutoff, the cumulative 48-hour probability is at least the 24-hour probability.
+
+**Model selection.** March 5 through October 31, 2026 provided 241 midnight 24-hour starts and 240 midnight 48-hour starts. We selected weighted history by the lowest mean Brier score across both horizons. We then compared that control with two X rules on later dates. X calibration starts October 21 when all remaining observed resets have actual times. At each forecast, the conditional proportion uses earlier settled windows with the same signal plus five pseudo-observations at the control probability. Without a matching post it falls back to the control.
+
+**Test period.** Forecasts start at 09:00 UTC daily from November 1 through December 29 for 24h and December 28 for 48h, near the daily logging time. Test outcomes use an observed global reset after the start through the end of the window. Days with only an archive date are excluded from intraday testing. Unreported resets can be missed. X rules are exploratory. The archive and post examples were available during development. Future logged predictions provide the independent check.
+
+**Posts.** [Codex Reset News](https://www.codexreset-news.com/tibo?lang=en) provided 565 items, of which 443 were unedited direct X posts. Only post IDs, timestamps and derived features for relevant posts are stored. Each rule uses a 36-hour lookback from original publication, with eligibility delayed until the archive first saw the post. Mentions include recent confirmations and exclude banked resets. Previews require an unexpired parsed time or Pacific date and no subsequent observation. The CSV columns `instant` and `instantAdvance` show a hypothetical zero-delay feed. The [archive API](https://www.codexreset-news.com/developers?lang=en) can have gaps and late arrivals. To rebuild the features from a full snapshot, pass all JSON pages from `/api/v1/tibo/history` as file arguments to `node scripts/import-posts.mjs`. A later snapshot may differ.
+
+**Limits.** Only 14 test starts had a recent mention. The 24-hour gain against weighted history fell from 15.6% to 5.9% for starts before December 24. Weekday frequency won on the earlier subset. Adjacent 48-hour windows overlap. Avoid inferring a reliable advantage from a holiday cluster. The live experiment uses [codex-reset.com](https://codex-reset.com/) for recent posts and observed resets. It keeps the historical X adjustment fixed, updates history from the feed and saves both estimates in new daily log entries at capture time. The existing provider odds stay separate.
+
 ## 重置历史和概率
 
 热力图支持近 90 天、近 365 天和按年份查看。每列从周一开始，点击亮起的格子查看观测时间及原推，点击总次数打开按日期倒序排列的列表。手机上左右滑动可以浏览整年。按原推 ID 合并重复记录，个人添加的记录和未完成预告不计入历史。观测记录按所选城市的时区显示，只有日期的旧记录保留[镜像归档](https://codex-reset.com/api/timeline)的日期。热力图按观测时间归类，月历保留公告给出的预告时间。
@@ -22,9 +46,10 @@ English is the default language. Use **中文** or **English** in the header to 
 
 展示 24 和 48 小时内至少观测到一次全球重置的概率。预测误差用 Brier 分数衡量，取每条概率和二元结果之差的平方的均值，越小越好。分组对比图同时显示每组的样本量。CSV 中的概率范围为 0 到 1，未核对的结果留空。
 
+- **模型对比**并列显示五种历史模型与两种结合 X 的模型。首页卡通按钮直接打开对比。按 3 至 10 月的验证结果选出加权历史作对照，再用 11 至 12 月同一批日期测试。只使用当时已被归档站读取的原帖。点击「回测细节」查看节日影响与读取延迟，下载 CSV 可核对逐条预测。线上实验与服务方概率独立保存。
 - **历史模拟**使用截至 2026-12-30 的 70 条归档及观测，按 UTC 合并成 69 个重置日。每天零点使用此前已完成的 8 个重置日间隔，按间隔结束距预测日的天数加权，半衰期 60 天。设加权平均间隔为 m 天，未来 d 天的概率为 1 − exp(−d/m)。基准为此前已结束的同长度窗口的经验发生率。未知日期按无记录处理，48 小时窗口重叠。无法还原历史 X 信号和服务方的精确公式。
 - **实测记录**来自 [GitHub Actions](https://github.com/kevinyao0901/tibo-reset-clock/actions/workflows/forecast-log.yml) 留存的[公开日志](https://github.com/kevinyao0901/tibo-reset-clock/blob/forecast-log/forecast-log.json)。计划每天 UTC 09:17 读取一次，无须打开网页。每个 UTC 日仅保留第一条有效样本，同步带信号的显示值和同一时间的模型基准。观测时间落在预测时刻之后、窗口末尾及以前即记为发生。结束后 24 至 72 小时内要有一次有效的数据核对。缺少核对、只有日期且无法判定是否发生时排除。镜像延迟、漏记或工作流中断都可能影响结果。
-- **镜像回测**单列服务方的 backtest 汇总值。公开接口没有注明预测时长或每次打分的明细，不能与上面两种结果直接比较。
+- **镜像回测**单列服务方的 backtest 汇总值。公开接口没有注明预测时长或每次打分的明细，不能与本项目的回测直接比较。
 
 实测日志由脚本 `node scripts/record.mjs <JSON路径>` 更新。工作流只推送到独立的 forecast-log 分支。静态网站读取该文件，网络中断时保留已校验的本地记录和采样时间。日志仅包含公开预测和核对数据。
 

@@ -159,8 +159,8 @@ export function mountInsights({open,button,link,credit,details,dateString,weekda
     stamp.textContent=(state==='live'?t("Updated ",'更新 '):t("Cached ",'缓存 '))+hm(forecast.stamp,city.zone)+t(" · Estimate",' · 实验性');
   }
   const performance=mountPerformance({open,link,credit});
-  monitorForecast((value,status)=>{forecast=value;state=status;drawForecast();performance(value)});
   let source;
+  monitorForecast((value,status)=>{forecast=value;state=status;drawForecast();performance(value,source)});
   function update(data,current){
     source=data;city=current;
     const now=Date.now(),today=dayKey(now,city.zone);
@@ -168,7 +168,7 @@ export function mountInsights({open,button,link,credit,details,dateString,weekda
     for(const e of source.events){
       latest=Math.max(latest,Date.parse(e.postedAt)||0,Date.parse(e.verifiedAt)||0);
     }
-    drawForecast();
+    drawForecast();performance(forecast,source);
     const days=historyEntries(source.events,source.archive||[],city.zone,now);
     const key=JSON.stringify([city.zone,cityName(city),today,period.value,[...days]]);
     if(key!==historyKey){
