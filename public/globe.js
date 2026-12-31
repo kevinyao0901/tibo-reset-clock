@@ -1,3 +1,4 @@
+import {daylight} from './sun.js';
 import {en,t,cityName} from './language.js';
 import { $, node, icon, offsetLabel } from './ui.js';
 import { resetStamp,resetText,markTime,mapTitle } from './reset.js';
@@ -157,7 +158,7 @@ export function mountGlobe(land,cities,selectCity,current,expand,event){
     g.save();
     circle(cx,cy,R,'#0b234b');g.clip();
     const moving=drag?.moved||transition&&transition.tilt!==transition.to;
-    drawPlanet(g,cx,cy,R,lon,lat*rad,Math.round(clamp(2*r0*zoom*dpi,320,moving?442:1060)));
+    drawPlanet(g,cx,cy,R,lon,lat*rad,Math.round(clamp(2*r0*zoom*dpi,320,moving?442:1060)),event?.replay?Date.parse(event.at):null);
     const shade=g.createLinearGradient(cx-.52*R,cy-.85*R,cx+.52*R,cy+.85*R);
     shade.addColorStop(0,'#8ce9ffb3');shade.addColorStop(.1,'#1b80ff44');shade.addColorStop(.34,'#0848dd00');shade.addColorStop(.65,'#0108241f');shade.addColorStop(1,'#000513cc');
     circle(cx,cy,R,shade);
@@ -378,7 +379,8 @@ export function mountGlobe(land,cities,selectCity,current,expand,event){
     if(!tour)return;
     const stamp=resetStamp(event,focus.zone);
     $('#place').textContent=en?focus.en:focus.name+'　'+focus.en.toUpperCase();
-    $('#tourLabel').textContent=mapTitle(event);
+    const sunny=event?.replay?daylight(Date.parse(event.at),focus):null;
+    $('#tourLabel').textContent=mapTitle(event)+(sunny===null?'':sunny?t(' · Daylight',' · 白天'):t(' · Night',' · 夜晚'));
     $('#tourTime').textContent=stamp.time;
     $('#tourDate').textContent=[stamp.date,offsetLabel(focus.zone,event?.at)].filter(Boolean).join('　');
   }

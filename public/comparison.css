@@ -67,3 +67,27 @@
   .weekOdds{gap:12px}
   .weekCaption strong{font-size:.86rem}
 }
+#rewind{position:absolute;display:flex;align-items:center;gap:2px;z-index:3;top:4%;left:4%;background:#0a1a31f5;border:1px solid #4ecaba75;border-radius:19px;padding:2px;box-shadow:0 4px 20px #061327aa}
+#rewind[hidden],#map.touring #rewind,#mapKey[hidden]{display:none}
+#rewind button{display:grid;place-items:center;border-radius:17px;min-width:32px;min-height:32px;color:#d0e5ff}
+#rewind button:enabled:hover{background:#163962}
+#rewind i,#rewind svg{width:16px;height:16px}
+#rewind #replayTime{font-size:.8rem;font-variant-numeric:tabular-nums;color:#77eed3;padding-inline:5px}
+#map.replaying .beacon{background:#061f2bd9;border:1px solid #4cbda4c2}
+#map.replaying .beacon time{color:#74f6d0}
+#map.replaying .beacon.hot{box-shadow:0 0 20px #13e6ab3d}
+#map.replaying .tourDetails #tourLabel{color:#5cf6ce}
+@media(max-width:740px){
+  #rewind{top:1px;left:3%;gap:0}
+  #rewind #replayTime{font-size:.75rem;padding-inline:3px}
+  #map.full #rewind{top:max(3%,env(safe-area-inset-top))}
+}
+@media(max-width:350px){
+  #rewind button{min-width:27px}
+  #rewind #replayTime{font-size:.7rem}
+}
+#map [data-light] strong:before{display:inline-block;margin-right:.32em;vertical-align:1px;font-size:.9em}
+#map [data-light=day] strong:before{content:"☀";color:#ffd486}
+#map [data-light=night] strong:before{content:"☾";color:#aabaff}
+#copyReplay{color:#84bbff;border-left:1px solid #335577}
+@media(max-width:380px){#rewind button{min-width:28px}}

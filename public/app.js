@@ -1,7 +1,7 @@
 import {en,t,cityName} from './language.js';
 import { $, icon, node, pad, dayKey, parts, hm, offsetLabel, toInstant } from './ui.js';
-import { upcoming,resetText,awaiting,mapTitle } from './reset.js';
-import { mountInsights } from './insights.js?v=11';
+import { upcoming,resetText,awaiting,mapTitle,recordedResets,replayId } from './reset.js';
+import { mountInsights } from './insights.js?v=12';
 import { mountMap } from './map.js';
 import { monitor, read, save, manual, updateManual } from './data.js';
 
@@ -19,7 +19,7 @@ let current=allZones.find(c=>c.name===saved?.name&&c.zone===saved.zone)||
 let map, source={events:[]}, events=[], calendarEvents=[], nextEvent, cursor, currentDay, lastMinute, refresh;
 let analog=read('tibo:analog',false), showAll=false, install;
 const today=()=>dayKey(Date.now(),current.zone);
-const lastObserved=()=>events.find(e=>e.verifiedAt&&e.source==='mirror');
+const observations=()=>recordedResets(events);
 const archived=e=>e.type==='archive';
 const eventDay=e=>e.type==='day'||archived(e)?e.date:dayKey(e.at,current.zone);
 const monthName=m=>['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][Number(m)-1];
@@ -76,11 +76,12 @@ function selectCity(c){
   tick();syncBadge();toast(cityName(current)+' · '+offsetLabel(current.zone));
 }
 function picker(){
+  const shown=map?.shown()??nextEvent;
   open(t("Choose a time zone",'选择时区'),'#zoneTemplate');
   const field=box.querySelector('input'),zones=$('#zones');
   const options=[local,utc,...cities];
-  const list=options.map(c=>({c,offset:offsetLabel(c.zone,nextEvent?.at)}));
-  if(nextEvent)zones.before(node('p','subtle',nextEvent.source==='manual'?t("Local times for your personal entry",'右侧为个人记录的重置时间'):t("Local times · ",'右侧为各地时间 · ')+mapTitle(nextEvent)));
+  const list=options.map(c=>({c,offset:offsetLabel(c.zone,shown?.at)}));
+  if(shown)zones.before(node('p','subtle',shown.source==='manual'?t("Local times for your personal entry",'右侧为个人记录的重置时间'):t("Local times · ",'右侧为各地时间 · ')+mapTitle(shown)));
   function search(){
     const query=field.value.trim().toLowerCase().replaceAll(' ','');
     zones.replaceChildren();
@@ -90,7 +91,7 @@ function picker(){
       const b=button('',()=>selectCity(c),'zoneOption');
       b.innerHTML=icon(c===current?'check':'globe');
       b.append(node('strong','',cityName(c)),node('small','',c===local?systemZone:(en?c.zone:c.en)+' · '+offset));
-      if(nextEvent)b.append(node('span','',resetText(nextEvent,c.zone)));
+      if(shown)b.append(node('span','',resetText(shown,c.zone)));
       zones.append(b);
     }
     if(!zones.childElementCount)zones.append(node('p','subtle',t("No cities found. Try a name or UTC offset.",'找不到该地点，试试英文名或 UTC 偏移。')));
@@ -132,7 +133,7 @@ function tracker(){
   nextEvent=upcoming(events);
   const next=nextEvent?.at?nextEvent:undefined;
   const vague=nextEvent?.type==='day'?nextEvent:undefined;
-  map?.schedule(nextEvent,lastObserved());
+  map?.schedule(nextEvent,observations());
   const latest=nextEvent||events.find(e=>!personal(e))||events[0];
   const pending=awaiting(next);
   $('#nextTitle').classList.toggle('count',!!next&&!pending);
@@ -273,6 +274,7 @@ function details(e){
       if(updateManual(manual().filter(m=>m.id!==e.id))){modal.close();render();toast(t("Personal entry deleted",'已删除个人记录'))}
     },'link danger'));
   }else box.append(credit());
+  if(e.verifiedAt&&!personal(e))actions.append(button(t('Replay on globe','地球回放'),()=>replayReset(e),'link'));
   box.append(actions);
   if(e.at)box.append(button(Date.parse(e.at)>Date.now()?t("Add to calendar · 10 min alert",'加入日历 · 提前 10 分钟提醒'):t("Export calendar event",'导出日历记录'),()=>exportEvent(e),'primary'));
 }
@@ -320,7 +322,7 @@ function syncBadge(){
 function updateSync(data){
   source=data;
   syncBadge();
-  render();tick();if(modal.open&&$('#syncInfo'))syncInfo();
+  render();tick();checkReplayLink();if(modal.open&&$('#syncInfo'))syncInfo();
 }
 function syncInfo(){
   open(t("Mirror sync",'镜像同步'));
@@ -352,7 +354,46 @@ function phone(){
   if(install)box.append(button(t("Install on this device",'安装到这台设备'),async()=>{modal.close();await install.prompt();install=null},'primary'));
 }
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();install=e});
-const insights=mountInsights({open,button,link,credit,details,dateString,weekday});
+let sharedId=replayId(location.hash);
+function checkReplayLink(){
+  if(!sharedId||!map)return;
+  const item=observations().find(e=>e.id===sharedId);
+  if(item){
+    sharedId=null;
+    replayReset(item);
+  }else if(source.status==='live'){
+    sharedId=null;
+    toast(t('This observation is missing from the current archive.','当前归档中找不到这条观测。'));
+  }
+}
+window.addEventListener('hashchange',()=>{
+  sharedId=replayId(location.hash);
+  checkReplayLink();
+});
+$('#copyReplay').onclick=async()=>{
+  const item=map?.shown();
+  if(!item?.replay||!/^x-\d{18,19}$/.test(item.id))return;
+  const url='https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/#replay-'+item.id.slice(2);
+  try{
+    await navigator.clipboard.writeText(url);
+    toast(t('Replay link copied','回放链接已复制'));
+  }catch{
+    const panel=open(t('Share this reset','分享本次重置'));
+    const field=node('input');field.value=url;field.readOnly=true;
+    field.setAttribute('aria-label',t('Replay link','回放链接'));
+    panel.append(field);field.select();
+  }
+};
+function replayReset(e){
+  if(!map?.replay(e)){
+    toast(t('No timed observation available yet.','暂无精确的观测记录。'));return;
+  }
+  if(modal.open)modal.close();
+  const rect=$('#map').getBoundingClientRect();
+  if(rect.top<0||rect.bottom>innerHeight)$('#map').scrollIntoView({block:'center'});
+  $('#replayTime').focus({preventScroll:true});
+}
+const insights=mountInsights({open,button,link,credit,details,dateString,weekday,replayReset});
 icons();updateDial();
 $('#close').onclick=()=>modal.close();
 modal.onclick=e=>{if(e.target===modal&&e.clientX>=0){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()}};
@@ -369,6 +410,7 @@ document.querySelectorAll('nav a').forEach(a=>a.onclick=()=>{
 tick();setInterval(tick,1000);
 refresh=monitor(updateSync);
 fetch('/land.json').then(r=>r.json()).then(land=>{
-  map=mountMap(land,cities,selectCity,current,nextEvent,lastObserved());
+  map=mountMap(land,cities,selectCity,current,nextEvent,observations(),details);
+  checkReplayLink();
 }).catch(()=>{$('#orb').append(node('p','detail',t("Map unavailable. Search for a city to change time zones.",'地图暂时无法加载，请用搜索选择时区。')))});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});

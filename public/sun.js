@@ -20,3 +20,11 @@ export function subsolar(ms) {
   const lon = ((east + 180) % 360 + 360) % 360 - 180;
   return { lat, lon };
 }
+
+// Geometric sunrise and sunset. The same solar position drives the globe.
+export function daylight(ms,city){
+  if(!Number.isFinite(ms)||!Number.isFinite(city?.lat)||!Number.isFinite(city?.lon))return null;
+  const sun=subsolar(ms);
+  const a=city.lat*DEG,b=sun.lat*DEG;
+  return Math.sin(a)*Math.sin(b)+Math.cos(a)*Math.cos(b)*Math.cos((city.lon-sun.lon)*DEG)>0;
+}

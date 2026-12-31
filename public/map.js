@@ -1,11 +1,11 @@
 import {en,t,cityName} from './language.js';
-import { $, node, icon } from './ui.js';
-import { markTime, resetText, mapTitle } from './reset.js';
+import { $, node, icon, dayKey, hm } from './ui.js';
+import { markTime, resetText, mapTitle, replayEvent } from './reset.js';
 
 import {mountGlobe} from './globe.js';
 
 // One geographic transform is shared by the land, markers and hit testing.
-export function mountMap(land, cities, selectCity, current, event, last) {
+export function mountMap(land, cities, selectCity, current, event, history, details) {
   let spherical=true;
   const panel=$('#map'), canvas=$('#earth'), layer=$('#points'), hint=$('#hoverCity');
   const base=document.createElement('canvas'), ink=base.getContext('2d'), ctx=canvas.getContext('2d');
@@ -188,23 +188,67 @@ export function mountMap(land, cities, selectCity, current, event, last) {
     panY=current.lat==null?0:(current.lat-11)*sy;
     canvas.style.touchAction=zoom===1?'pan-y':'none';paint();
   }
-  let replay=false;
+  let selected=null,next=event;
   const historyButton=$('#replay');
   function caption(){
-    historyButton.hidden=(!replay&&!!event)||!last;
-    historyButton.textContent=replay?t("Next reset",'返回下次'):t("Last reset",'回看上次');
+    const i=selected?history.findIndex(e=>e.id===selected):-1;
+    const replaying=i>=0;
+    panel.classList.toggle('replaying',replaying);
+    if(location.hash.startsWith('#replay-')){
+      const hash=replaying?'#replay-'+selected.slice(2):'';
+      if((replaying||event?.replay)&&location.hash!==hash)window.history.replaceState(null,'',location.pathname+location.search+hash);
+    }
+    $('#rewind').hidden=!replaying;
+    $('#mapKey').hidden=replaying;
+    historyButton.hidden=!history.length;
+    historyButton.textContent=t('Replay','回放');
     $('#mapKey span').textContent=mapTitle(event);
     panel.classList.toggle('pending-reset',!event);
+    if(!replaying)return;
+    const date=dayKey(event.at,current.zone).slice(5).replace('-','/');
+    $('#replayTime').textContent=t('Replay','回放')+'  ·  '+date+' '+hm(event.at,current.zone);
+    $('#replayTime').title=t('Observation details','观测详情')+' · '+cityName(current)+' · '+event.at;
+    $('#olderReset').disabled=i===0;
+    $('#newerReset').disabled=i===history.length-1;
   }
   caption();
   const globe=mountGlobe(path,cities,selectCity,current,expand,event);
-  function showEvent(next){
-    const shown=replay?{...last,replay:true,at:last.verifiedAt,precision:'observed'}:next;
-    if(event===shown&&$('#mapKey span').textContent===mapTitle(shown)){caption();return}
+  function showEvent(){
+    const recorded=selected&&history.find(e=>e.id===selected);
+    if(!recorded)selected=null;
+    const shown=recorded?replayEvent(recorded):next;
+    if((event===shown||recorded&&event?.replay&&event.id===recorded.id&&event.at===shown.at)
+        &&$('#mapKey span').textContent===mapTitle(shown)){caption();return}
     event=shown;hint.hidden=true;caption();globe.schedule(event);
     if(!spherical)paint();
   }
-  historyButton.onclick=()=>{replay=!replay;showEvent(undefined)};
+  function replay(item=history.at(-1)){
+    if(!item||!history.some(e=>e.id===item.id))return false;
+    if(!spherical)$('#mode').click();
+    selected=item.id;showEvent();return true;
+  }
+  function step(delta){
+    const index=history.findIndex(e=>e.id===selected);
+    const item=history[index+delta];
+    if(item&&index!==-1){selected=item.id;showEvent()}
+  }
+  function exit(){
+    if(location.hash.startsWith('#replay-'))window.history.replaceState(null,'',location.pathname+location.search);
+    selected=null;showEvent();historyButton.focus({preventScroll:true});
+  }
+  historyButton.onclick=()=>{if(replay())$('#replayTime').focus({preventScroll:true})};
+  $('#olderReset').onclick=()=>step(-1);
+  $('#newerReset').onclick=()=>step(1);
+  $('#replayTime').onclick=()=>{
+    const item=history.find(e=>e.id===selected);
+    if(item)details(item);
+  };
+  $('#exitReplay').onclick=exit;
+  $('#rewind').onkeydown=e=>{
+    if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+      e.preventDefault();step(e.key==='ArrowRight'?1:-1);
+    }
+  };
   $('#zoomIn').onclick=()=>spherical?globe.scale(1):scale(zoom+1);
   $('#zoomOut').onclick=()=>spherical?globe.scale(-1):scale(zoom-1);
   $('#mode').onclick=()=>{
@@ -224,21 +268,20 @@ export function mountMap(land, cities, selectCity, current, event, last) {
     size();
   }
   $('#expand').onclick=()=>expand(!panel.classList.contains('full'));
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').open&&panel.classList.contains('full'))expand(false)});
+  document.addEventListener('keydown',e=>{if(e.key!=='Escape'||$('#modal').open||panel.classList.contains('touring'))return;if(panel.classList.contains('full'))expand(false);else if(selected)exit()});
   new ResizeObserver(size).observe(canvas);
   new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;redraw()}).observe(canvas);
   motion.addEventListener('change',redraw);
   size();
   return {
-    schedule(next,observed){
-      if(replay&&!next&&observed===last)return;
-      last=observed;
-      if(next||!last)replay=false;
-      showEvent(next);
+    replay,
+    shown:()=>event,
+    schedule(upcoming,observed){
+      next=upcoming;history=observed;showEvent();
     },
     tick(){spherical?globe.tick():tick()},
     change(c){
-      current=c;hint.hidden=true;globe.change(c);
+      current=c;hint.hidden=true;globe.change(c);caption();
       if(!spherical)scale(1);
       if(panel.classList.contains('full'))expand(false);
     }

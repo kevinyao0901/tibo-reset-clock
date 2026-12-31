@@ -12,6 +12,12 @@ English is the default language. Use **中文** or **English** in the header to 
 
 网页默认英文。点击顶部的「中文」或「English」即可切换，当前浏览器会记住语言与所选城市。
 
+## [Replay a reset](https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/#replay-2138086935554113935)
+
+Choose **Replay** on the globe or open an observed history tile. The arrows step through measured resets. The globe uses the observation time for the sunlight, city labels and world tour. The red button on cartoon Tibo cycles through tips. The chain icon copies a link that contains only the public post ID. Viewers see their own selected time zone. Date-only records have no exact time to replay.
+
+点击「回放」或历史图中带观测时刻的记录，可在地球上回看过去的重置。左右箭头切换记录，点回放时间可查看原帖，链条图标可复制链接，关闭后回到当前预告。
+
 ## [Next week’s forecast](https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/#forecast)
 
 One probability covers at least one global reset during the **following Monday through Sunday, UTC**. The selected city shows the same interval with an exclusive end time. The globe continues to show the announced reset. Tap cartoon Tibo for suggestions. The speech is fictional UI copy. The button cannot change account limits.
@@ -51,7 +57,7 @@ Data: [codex-reset.com](https://codex-reset.com/) · [镜像开发文档](https:
 
 地球仪、平面地图、搜索和世界巡航共用一条重置预告。城市标签依据该次重置发生时的时区和夏令时换算。尚无下次预告时显示「待预告」。最新一条明确给出时间的 Tibo 公告一旦到达预告时间，就会由倒计时切换到「本次重置 · 待确认」，直到有对应的完成记录或更新的公告。时间对照表中分列推文发布与预告时间。已观测记录保留原预告截止时间，镜像观察时刻另外标明。若全球观测挂在早期预告下，仅在同一个美西日期、同一全球范围、观测时间落在唯一一条正式推文发布与截止之间时关联，标注为「已观测」。它不能证明所有账户都已到账。没有后续预告时，点击「回看上次」可对照各城市的观测时刻。个人记录在当前浏览器中单独标注。
 
-首页支持拖动、缩放、开场动效重播和 12 站全屏世界巡航。首次使用默认跟随系统对动画的偏好，点击播放或暂停后记住选择。巡航中可用左右键切换并按 Esc 退出。地表来自 NASA 历史合成图，太阳位置由当前 UTC 时间计算。发光弧线用于视觉引导。
+首页支持拖动、缩放、开场动效重播和 12 站全屏世界巡航。首次使用默认跟随系统对动画的偏好，点击播放或暂停后记住选择。巡航中可用左右键切换并按 Esc 退出。地表来自 NASA 历史合成图，太阳位置使用当前 UTC 时间，回放时改用观测时刻。发光弧线用于视觉引导。
 
 点击城市标签或地图附近选择时区，也可以按城市名、IANA 名称、UTC 偏移搜索。默认使用设备时区的代表城市。地图取最近收录城市，边境地区请按城市名核对。[地理数据说明](GEO.md)
 

@@ -1,3 +1,4 @@
+import {daylight} from './sun.js';
 import {en,t,cityName} from './language.js';
 import { dayKey, parts } from './ui.js';
 
@@ -27,7 +28,7 @@ export function awaiting(event,now=Date.now()){
 }
 
 export function mapTitle(event){
-  if(event?.replay)return t("Last observed",'上次观测');
+  if(event?.replay)return t("Observation replay",'观测回放');
   if(event?.source==='manual')return t("Next reset · Personal",'下次重置 · 个人记录');
   return awaiting(event)?t("Reset · Pending",'本次重置 · 待确认'):t("Next reset",'下次重置');
 }
@@ -49,7 +50,29 @@ export function markTime(btn,element,event,city){
   const stamp=resetStamp(event,city.zone);
   element.textContent=[stamp.date,stamp.time].filter(Boolean).join(' ');
   if(event?.at)element.dateTime=event.at;else element.removeAttribute('datetime');
-  const caption=mapTitle(event);
+  const light=event?.replay?daylight(Date.parse(event.at),city):null;
+  if(light!==null)btn.dataset.light=light?'day':'night';
+  else delete btn.dataset.light;
+  const caption=mapTitle(event)+(light===null?'':light?t(' · Daylight',' · 白天'):t(' · Night',' · 夜晚'));
   btn.setAttribute('aria-label',cityName(city)+' · '+caption+' '+element.textContent);
   btn.title=cityName(city)+' · '+caption+' '+element.textContent;
+}
+
+export function recordedResets(events,now=Date.now()){
+  const seen=new Set();
+  return events.filter(e=>{
+    if(e.source!=='mirror'||seen.has(e.id)||!(Date.parse(e.verifiedAt)<=now))return false;
+    seen.add(e.id);
+    return true;
+  }).sort((a,b)=>Date.parse(a.verifiedAt)-Date.parse(b.verifiedAt));
+}
+
+export function replayEvent(e){
+  if(e?.source!=='mirror'||!Number.isFinite(Date.parse(e.verifiedAt)))return;
+  return {...e,type:'confirmed',at:e.verifiedAt,precision:'observed',replay:true};
+}
+
+export function replayId(hash){
+  const match=/^#replay-(\d{18,19})$/.exec(hash);
+  return match?'x-'+match[1]:null;
 }

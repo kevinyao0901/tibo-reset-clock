@@ -78,7 +78,14 @@
             <div id="points"></div>
             <div class="tooltip" id="hoverCity" hidden></div>
           </div>
-          <div id="mapKey"><i data-icon="repeat"></i><span>Next reset</span><button id="replay" hidden>Last reset</button></div>
+          <div id="mapKey"><i data-icon="repeat"></i><span>Next reset</span><button id="replay" hidden>Replay</button></div>
+          <div id="rewind" hidden>
+            <button id="olderReset" aria-label="Previous observation"><i data-icon="left"></i></button>
+            <button id="replayTime" title="Observation details" aria-live="polite"></button>
+            <button id="newerReset" aria-label="Next observation"><i data-icon="right"></i></button>
+            <button id="copyReplay" aria-label="Copy replay link" title="Copy replay link"><i data-icon="chain"></i></button>
+            <button id="exitReplay" aria-label="Exit replay"><i data-icon="close"></i></button>
+          </div>
           <button id="motion" aria-label="Play" title="Play the globe intro" hidden><i data-icon="play"></i>Play</button>
           <div class="tourHUD" hidden>
             <div class="tourTop"><span><i data-icon="globe"></i> TIBO RESET　/　WORLD TOUR</span><button id="endTour" aria-label="End tour"><i data-icon="close"></i></button></div>
@@ -202,6 +209,6 @@
     </form>
   </template>
   <div id="toast" role="status"></div>
-  <script type="module" src="/app.js?v=11"></script>
+  <script type="module" src="/app.js?v=12"></script>
 </body>
 </html>

@@ -93,10 +93,11 @@ export function planet(path,updated){
     }
     longitude=lon;g.putImageData(image,0,0);
   }
-  return function draw(ctx,x,y,r,lon,tilt,size){
+  return function draw(ctx,x,y,r,lon,tilt,size,observedAt=null){
     if(!source)return false;
-    if(Date.now()-stamp>=120000){
-      stamp=Date.now();source=grade(path,day,night,stamp);longitude=undefined;
+    const instant=observedAt??Date.now();
+    if(observedAt!==null?instant!==stamp:Math.abs(instant-stamp)>=120000){
+      stamp=instant;source=grade(path,day,night,stamp);longitude=undefined;
     }
     if(side!==size||latitude!==tilt)project(size,tilt);
     if(longitude==null||Math.abs(longitude-lon)>.012)raster(lon);
