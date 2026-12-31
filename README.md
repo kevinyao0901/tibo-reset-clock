@@ -12,6 +12,10 @@ English is the default language. Use **中文** or **English** in the header to 
 
 网页默认英文。点击顶部的「中文」或「English」即可切换，当前浏览器会记住语言与所选城市。
 
+For announcements with a Pacific date and no hour, **Compare dates** maps the full date into your selected city. Drag the slider to check a specific minute. The comparison accounts for 23- and 25-hour days during daylight saving changes. The slider does not set a reset time.
+
+如果公告只提供美西日期，点击「对照日期」可以查看对应的本地时间范围。滑动时间条即可对照美西与所选城市的时刻，夏令时切换也会自动换算。滑块仅供对照，不能推断重置时刻。
+
 ## [Replay a reset](https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/#replay-2138086935554113935)
 
 Choose **Replay** on the globe or open an observed history tile. The arrows step through measured resets. The globe uses the observation time for the sunlight, city labels and world tour. The red button on cartoon Tibo cycles through tips. The chain icon copies a link that contains only the public post ID. Viewers see their own selected time zone. Date-only records have no exact time to replay.

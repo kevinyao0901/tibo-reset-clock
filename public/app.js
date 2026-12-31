@@ -1,3 +1,4 @@
+import {pacificBounds,localSpan,dateExplorer} from './date-window.js';
 import {en,t,cityName} from './language.js';
 import { $, icon, node, pad, dayKey, parts, hm, offsetLabel, toInstant } from './ui.js';
 import { upcoming,resetText,awaiting,mapTitle,recordedResets,replayId } from './reset.js';
@@ -144,6 +145,16 @@ function tracker(){
   else if(!next)$('#nextTitle').textContent=vague?dateString(vague.date)+t(" · Pacific",' · 太平洋时间'):t("Awaiting news",'等待下一次预告');
   const info=$('#nextDetail');info.replaceChildren();
   if(latest){
+    if(vague){
+      const bounds=pacificBounds(vague.date);
+      if(bounds){
+        const range=button('',()=>details(vague),'dateSpan');
+        range.append(node('span','',t('Time TBD · Compare dates','时间待定 · 对照日期')));
+        range.insertAdjacentHTML('beforeend',icon('right'));
+        if(current.zone!==PACIFIC)range.append(node('small','',localSpan(bounds,current.zone,dateString)));
+        info.append(range);return;
+      }
+    }
     const text=pending?t("Pacific time",'美西时间'):next?(personal(next)?t("Personal",'个人记录'):t("Announced",'预告时间')):vague?t("Time TBD",'具体时间待定'):latest.verifiedAt?t("Last observed",'上次观测'):t("Last announcement",'上次预告');
     info.append(node('span','',text));
     const b=button(pending?when(next.at,PACIFIC)+suffix(next):vague&&!next?t("Original post",'查看原推'):latest.verifiedAt?when(latest.verifiedAt):fullTime(latest),()=>details(latest),'');
@@ -239,7 +250,10 @@ function details(e){
   const title=node('div','detailsTitle',fullTime(e));
   title.append(node('span','badge '+color(e),status(e)));box.append(title);
   if(!dayOnly(e))box.append(node('p','subtle',cityName(current)+' · '+offsetLabel(current.zone,e.at)));
-  if(dayOnly(e)&&!e.verifiedAt)box.append(node('p','detail',t('Tibo gave a Pacific date without a time. This announcement is still awaiting a recorded reset.','Tibo 只给了美西日期，未说明具体时间。这条预告仍在等待重置观测记录。')));
+  if(dayOnly(e)&&!e.verifiedAt){
+    const explorer=dateExplorer(e.date,current,dateString);
+    if(explorer)box.append(explorer);
+  }
   if(!personal(e)&&e.at&&e.precision!=='observed'){
     const table=node('div','zoneCompare');
     const action=e.precision==='before'?t("Deadline",'预告截止'):e.precision==='around'?t("Estimated",'预计重置'):t("Scheduled",'预定重置');
@@ -258,7 +272,7 @@ function details(e){
     }
     box.append(table);
   }
-  if(explanation(e))box.append(node('p','detail',explanation(e)));
+  if(!dayOnly(e)&&explanation(e))box.append(node('p','detail',explanation(e)));
   if(e.verifiedAt&&e.precision!=='observed'){
     const via=e.observedVia==='preview'?t("The mirror linked this observation to the early notice. The main post has no separate confirmation. ",'镜像将这次观测记在早期预告下，正式推文仍缺少单独的完成确认。'):'';
     box.append(node('p','detail',t("The mirror detected the update in ",'镜像在')+cityName(current)+t(" at ",'时间 ')+when(e.verifiedAt)+t(". ",' 观测到额度更新。')+via+t("Timing can vary by account.",'个人到账时间可能不同。')));

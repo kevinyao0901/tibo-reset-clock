@@ -91,3 +91,29 @@
 #map [data-light=night] strong:before{content:"☾";color:#aabaff}
 #copyReplay{color:#84bbff;border-left:1px solid #335577}
 @media(max-width:380px){#rewind button{min-width:28px}}
+#nextDetail .dateSpan{display:grid;grid-template-columns:auto 1fr;gap:1px 4px;text-align:left;color:#8ccaff;font-size:.89rem;line-height:1.6}
+#nextDetail .dateSpan small{grid-column:1/-1;font-weight:420;font-size:.8rem;color:#c0d6ec;letter-spacing:.01em}
+#nextDetail .dateSpan:hover span{color:#fff}
+.dateExplorer{border:1px solid #2a4566;border-radius:16px;margin:18px 0;background:linear-gradient(130deg,#102645,#0a1425);overflow:hidden}
+.exploreHeading,.clockEnds,.clockRows>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.exploreHeading{padding:16px 17px;font-size:.92rem;flex-wrap:wrap}
+.exploreHeading strong,.clockRows strong{font-weight:570}
+.exploreHeading small,.clockRows small,.clockEnds,.clockControls p{font-size:.76rem;color:#aac1e0}
+.clockRows>div{border-top:1px solid #263e5c;padding:11px 17px;display:grid;grid-template-columns:1.15fr 1fr auto;font-size:.89rem;font-variant-numeric:tabular-nums}
+.clockRows small{display:block;font-size:.7rem;margin-top:3px}
+.clockRows strong{font-size:1.4rem;letter-spacing:-.035em}
+.clockRows .localClock{background:#14424677;color:#72f2d7}
+.clockControls{padding:6px 17px 16px;border-top:1px solid #263e5c}
+.clockControls input[type=range]{display:block;height:37px;margin:0;width:100%;padding:0;cursor:ew-resize;appearance:none;border:none;background:none;accent-color:#61d4ff}
+.clockControls input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:5px;background:linear-gradient(to right,#68dcca,#58abff var(--fill),#254367 var(--fill))}
+.clockControls input[type=range]::-webkit-slider-thumb{appearance:none;border-radius:50%;background:#f5fbff;width:17px;height:17px;border:3px solid #57b5ff;box-shadow:0 0 14px #479dff99;margin-top:-6px}
+.clockControls p{line-height:1.55;margin:12px 0 0}
+@media(max-width:740px){
+  #nextDetail .dateSpan{grid-template-columns:1fr auto;text-align:right;font-size:.8rem}
+  #nextDetail .dateSpan small{font-size:.76rem}
+}
+@media(max-width:390px){
+  .clockRows>div{font-size:.8rem;padding-inline:12px}
+  .clockRows strong{font-size:1.21rem}
+  .exploreHeading,.clockControls{padding-inline:12px}
+}
