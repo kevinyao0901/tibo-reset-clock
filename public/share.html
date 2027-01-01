@@ -37,11 +37,14 @@
   </header>
   <main class="wide">
     <div class="player">
+      <div class="stage">
       <video controls playsinline preload="none" poster="/tibo-cover-wide.jpg" aria-label="Tibo Reset demo with Mandarin narration and Chinese captions" aria-describedby="description">
-        <source src="/tibo-reset-wide.mp4" type="video/mp4">
+        <noscript><source src="/tibo-reset-wide.mp4" type="video/mp4"></noscript>
         <track kind="captions" label="English" srclang="en" src="/tibo-reset.en.vtt">
         <a href="/tibo-reset-wide.mp4">Watch the video</a>
       </video>
+      <span id="loading" role="status" hidden>Loading video…</span>
+      </div>
       <div class="formats" role="group" aria-label="Video format" hidden>
         <button type="button" data-format="wide" aria-pressed="true">Landscape 16:9</button>
         <button type="button" data-format="tall" aria-pressed="false">Portrait 9:16</button>

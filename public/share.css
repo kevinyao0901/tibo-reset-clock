@@ -95,3 +95,5 @@ video::cue{color:#fff;background:#060a12ee;font-size:82%}
 }
 @media(min-width:761px){main:not(.wide) .player{min-width:285px}}
 @media(max-width:760px) and (orientation:landscape){main:not(.wide) .player{min-width:215px}}
+.stage{position:relative}
+#loading{position:absolute;left:50%;bottom:17%;transform:translateX(-50%);padding:7px 16px;border-radius:30px;color:#e1f4ff;background:#07172fee;border:1px solid #4372a4;white-space:nowrap;font-size:.88rem;pointer-events:none}
