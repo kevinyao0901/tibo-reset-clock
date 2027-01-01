@@ -1,5 +1,6 @@
 import { fetchMirror } from './lib/mirror.mjs';
 
+export const onDevice=typeof document!=='undefined'&&document.documentElement.dataset.runtime==='local';
 const key='tibo:mirror:v4', delayKey='tibo:poll-after', manualKey='tibo-manual';
 const PERIOD=5*60000;
 export function read(name, fallback){

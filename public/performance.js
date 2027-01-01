@@ -1,3 +1,4 @@
+import {onDevice} from './data.js';
 import {t} from './language.js';
 import {$,node} from './ui.js';
 import {weeklyReplay,weeklyScore,weeklyCsv,publishedWeeks} from './lib/weekly.mjs';
@@ -46,7 +47,7 @@ export function trackRecord(dataset,{open,button,link,credit},getLog){
     };
     box.append(node('p','detail',t('Each row shows the target Monday in UTC, the probability of at least one global reset that week, and the result. We score the first saved forecast per week. Later updates never replace it.',
       '每行显示目标周的周一日期（UTC）、本周至少一次全球重置的概率与结果。实测评分只用每周首次保存的预测，后续更新不会替换它。')),
-      node('h3','',t('Published forecasts','实际发布的预测')),
+      node('h3','',onDevice?t('Forecasts on this device','本机预测记录'):t('Published forecasts','实际发布的预测')),
       node('p','subtle',checked.length?checked.length+t(' scored · Brier ',' 周已核对 · Brier ')+weeklyScore(checked).toFixed(3):
         t('Waiting for completed weeks and a follow-up check.','等待目标周结束及后续核对。')));
     if(live.length)box.append(table(live),button(t('Live CSV','实测 CSV'),()=>download(live,'published'),'link'));

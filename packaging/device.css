@@ -1,0 +1,8 @@
+.postExcerpt{white-space:pre-line;overflow-wrap:anywhere}
+#content a.row>span{min-width:0;flex:1}
+.feedEnd{flex-wrap:wrap;gap:10px}
+.feedEnd .link{font-size:.85rem;min-height:40px}
+@media(max-width:480px){
+  .feedEnd a{order:3;flex-basis:100%}
+  .feedEnd button{min-height:40px}
+}

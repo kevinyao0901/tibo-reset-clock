@@ -5,7 +5,7 @@ import { $, icon, node, pad, dayKey, parts, hm, offsetLabel, toInstant } from '.
 import { upcoming,resetText,awaiting,mapTitle,recordedResets,replayId } from './reset.js';
 import { mountInsights } from './insights.js?v=14';
 import { mountMap } from './map.js';
-import { monitor, read, save, manual, updateManual } from './data.js';
+import { onDevice, monitor, read, save, manual, updateManual } from './data.js';
 
 const PACIFIC='America/Los_Angeles', modal=$('#modal'), box=$('#content');
 const systemZone=Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -342,6 +342,22 @@ function updateSync(data){
   syncBadge();
   render();tick();checkReplayLink();if(modal.open&&$('#syncInfo'))syncInfo();
 }
+function postReader(){
+  open(t('Tibo on X','Tibo 的 X 动态'));
+  const entries=(source.recentPosts||[]).filter(p=>/^\d{18,19}$/.test(p.id)&&Number.isFinite(Date.parse(p.at)));
+  box.append(node('p','detail',t('This device checks @thsottiaux through the public mirror every five minutes while the app is visible. Times below are post times in ','应用在前台时，本机会每五分钟通过公开镜像读取 @thsottiaux 的动态。下方按发帖时间显示，时区为 ')+cityName(current)+t('. Open a post for the full text.','。点开可查看原文。')));
+  const stamp=source.lastChecked?' · '+when(source.lastChecked):'';
+  box.append(button((syncLabels[source.status]||t('Loading','读取中'))+stamp+'  ›',syncInfo,'link'));
+  if(!entries.length)box.append(node('p','detail',t('Connect to load recent posts. Saved reset records are available in History.','联网即可读取最近的推文，已保存的重置记录可在历史中查看。')));
+  for(const p of entries){
+    const item=link('','https://x.com/thsottiaux/status/'+p.id,'row');
+    const body=node('span');
+    body.append(node('strong','','@thsottiaux · '+when(p.at)),node('small','postExcerpt',p.text+(p.text.length>=240?'…':'')));
+    item.append(body);item.insertAdjacentHTML('beforeend',icon('right'));box.append(item);
+  }
+  const actions=node('div','actions');
+  actions.append(link(t('Open X profile','打开 X 主页'),'https://x.com/thsottiaux'),credit());box.append(actions);
+}
 function syncInfo(){
   open(t("Mirror sync",'镜像同步'));
   const status=node('p','detail',syncLabels[source.status]||t("Loading",'正在读取'));
@@ -350,6 +366,7 @@ function syncInfo(){
   if(date)box.append(node('p','subtle',(source.lastChecked?t("Last successful sync",'上次成功读取'):t("Bundled records updated",'内置记录更新于'))+' · '+when(date)+' · '+cityName(current)));
   if(source.fetchedAt)box.append(node('p','subtle',t("Mirror checked ",'镜像抓取于 ')+when(source.fetchedAt)+' · '+cityName(current)));
   box.append(node('p','detail',t("The tracker checks the mirror every five minutes while open and catches up when you return. Reports can arrive late. Only posts with a usable reset time and verified observations appear in the feed.",'页面打开时每 5 分钟检查一次，回到页面时补读镜像归档。镜像可能有延迟，仅展示能识别重置时间的推文和独立监测记录。')));
+  if(onDevice)box.append(button(t('Recent X posts on this device','本机最近的 X 动态'),postReader,'link'));
   box.append(credit());
   const b=button(t("Sync now",'立即同步'),refresh,'primary');box.append(b);
   function ready(){
@@ -414,10 +431,17 @@ $('#prev').onclick=()=>shift(-1);$('#next').onclick=()=>shift(1);
 $('#today').onclick=()=>{cursor=today().slice(0,7);calendar();showDay(today(),calendarEvents.filter(e=>eventDay(e)===today()))};
 $('#all').onclick=()=>{showAll=!showAll;feed();if(!showAll)$('#timeline').scrollIntoView()};
 $('#pickZone').onclick=$('#mapSearch').onclick=picker;
-$('#addButton').onclick=()=>add();$('#phone').onclick=phone;
+$('#addButton').onclick=()=>add();$('#phone').onclick=onDevice?postReader:phone;
+if(onDevice){
+  const b=$('#phone'),label=t('Latest X posts','最近的 X 动态');
+  b.setAttribute('aria-label',label);b.title=label;
+  b.innerHTML=icon('x')+'<span>@thsottiaux</span>';
+  const posts=button(t('Latest on X','最近的 X 动态'),postReader,'link');
+  $('.feedEnd').prepend(posts);
+}
 $('#sync').onclick=syncInfo;
 $('#dialToggle').onclick=()=>{analog=!analog;save('tibo:analog',analog);updateDial();tick()};
-document.querySelectorAll('nav a').forEach(a=>a.onclick=()=>{
+document.querySelectorAll('nav a[href^="#"]').forEach(a=>a.onclick=()=>{
   document.querySelector('nav .active')?.classList.remove('active');a.classList.add('active');
 });
 tick();setInterval(tick,1000);
@@ -426,4 +450,4 @@ fetch('/land.json').then(r=>r.json()).then(land=>{
   map=mountMap(land,cities,selectCity,current,nextEvent,observations(),details);
   checkReplayLink();
 }).catch(()=>{$('#orb').append(node('p','detail',t("Map unavailable. Search for a city to change time zones.",'地图暂时无法加载，请用搜索选择时区。')))});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+if(!onDevice&&'serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});

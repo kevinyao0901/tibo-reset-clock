@@ -10,3 +10,10 @@ node_modules/
 promo/proof.jpg
 promo/check*.jpg
 .DS_Store
+/.packaging/
+/release/
+*.p12
+*.jks
+*.keystore
+*.apk
+*.pfx

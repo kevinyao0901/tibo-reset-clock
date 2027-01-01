@@ -1,5 +1,13 @@
 # Tibo Reset · 全球重置时钟
 
+**[Download Android APK](https://github.com/kevinyao0901/tibo-reset-clock/releases/download/v1.0.0/Tibo-Reset-1.0.0-Android.apk) · [Windows x64 ZIP](https://github.com/kevinyao0901/tibo-reset-clock/releases/download/v1.0.0/Tibo-Reset-1.0.0-Windows-x64.zip) · [SHA-256 checksums](https://github.com/kevinyao0901/tibo-reset-clock/releases/download/v1.0.0/SHA256SUMS.txt)**
+
+Android 9+ needs a current Android System WebView. Windows 10/11 x64 needs Microsoft Edge WebView2 Runtime. Extract the whole ZIP and run **Tibo Reset.exe**. The APK is signed with this project's key. The Windows executable has no Authenticode signature. These are direct downloads. [Release notes and setup](https://github.com/kevinyao0901/tibo-reset-clock/releases/tag/v1.0.0) · [Build the apps](packaging/README.md)
+
+In the apps, select **Posts → Latest on X**. Your device fetches @thsottiaux’s posts through the [public mirror](https://codex-reset.com/) about every five minutes while visible. No X login, paid API, hosted dashboard or GitHub job is needed. The clock uses reset times and keeps post times separate. The forecast is calculated on the device after a fresh sync. The app keeps its own history, so a missed post can make its forecast differ from the website. Offline, you can use bundled history and the last saved data. Opening the original post or video uses your browser.
+
+**安卓和 Windows 本地版** · 安卓 9 及以上需使用新版系统 WebView。Windows 10/11 x64 需安装 WebView2 运行时，完整解压后打开 **Tibo Reset.exe**。在「推文动态 → 最近的 X 动态」中查看原帖。前台运行时，每台设备约每五分钟直接读取一次[公开镜像](https://codex-reset.com/)，无需登录或付费 API。预告时间和推文发布时间分开显示。首次成功同步后在本机计算下周预测，离线可查看内置历史和上次缓存。应用关闭后停止轮询，镜像延迟或漏帖可能导致与网页版的结果不同。
+
 在 3D 地球上选择城市，查看 @thsottiaux 公告中的 Codex 重置时间，追踪镜像观测并导出手机日历。独立项目，与 OpenAI 无隶属关系。
 
 [打开网页版](https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/) · [重置历史和概率](https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/#history) · [16 秒竖屏介绍](https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/share.html) · [下载 MP4](https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/tibo-reset.mp4)

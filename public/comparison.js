@@ -1,6 +1,6 @@
 import {t,cityName} from './language.js';
 import {$,node,dayKey,hm,icon} from './ui.js';
-import {read,save} from './data.js';
+import {read,save,onDevice} from './data.js';
 import {DAY,WEEK,nextWeek,validWeeklyLog,updateWeekly,currentWeekly} from './lib/weekly.mjs';
 import {trackRecord} from './performance.js';
 
@@ -61,7 +61,10 @@ export function mountWeekly(ui){
     if(validWeeklyLog(preview)&&newer(currentWeekly(preview,now),published))source=preview;
     if(dataset&&feed?.status==='live'){
       const updated=updateWeekly(source,dataset,feed,now);
-      if(newer(currentWeekly(updated,now),currentWeekly(source,now))){
+      if(onDevice&&updated!==source){
+        // The installed app keeps observations even on polls with no new post.
+        adopt(updated);source=log;
+      }else if(newer(currentWeekly(updated,now),currentWeekly(source,now))){
         preview=updated;source=updated;save(previewKey,preview);
       }
     }
@@ -100,7 +103,7 @@ export function mountWeekly(ui){
         '按每个已结束的七天时段是否有重置来估算。每早四周，权重减半。这个方法在每周回测中的平均概率误差最低。')),
       node('p','detail',t('The target rolls forward every Monday. New posts from @thsottiaux trigger a refresh using the latest completed days. A post alone does not raise the odds. Announced resets appear on the clock.',
         '每周一切换到新的目标周。发现 @thsottiaux 的新帖后，用最新的完整日期重新计算。发帖本身不会提高概率，明确的预告会显示在时钟上。')),
-      node('p','subtle',t('The page checks the mirror about every five minutes while open. The background job checks twice an hour. Either can be delayed or miss a post.',
+      node('p','subtle',onDevice?t('Your device checks the public mirror about every five minutes while the app is visible. Forecasts are calculated and saved here. You may miss posts while the app is closed.','应用在前台时，设备约每五分钟读取一次公开镜像。预测在本机计算和保存。关闭应用期间可能漏帖。'):t('The page checks the mirror about every five minutes while open. The background job checks twice an hour. Either can be delayed or miss a post.',
         '页面打开时约每五分钟检查镜像，后台每小时检查两次。可能有延迟或漏帖。')));
     if(current){
       box.append(node('p','detail',pct(current)+' · '+when(current.at)+' · '+cityName(city)));
@@ -117,13 +120,16 @@ export function mountWeekly(ui){
     try{adopt(await get(base))}catch{}finally{busy=false;show()}
   }
   async function start(){
-    adopt(read(cache,null));preview=read(previewKey,null);
-    const [data,bundled]=await Promise.allSettled([get('/replay.json'),get('/weekly-log.json')]);
-    adopt(bundled.value);
+    adopt(read(cache,null));
+    if(!onDevice)preview=read(previewKey,null);
+    const [data,bundled]=await Promise.allSettled([get('/replay.json'),onDevice?null:get('/weekly-log.json')]);
+    adopt(bundled?.value);
     if(data.value?.days){
       dataset=data.value;trackRecord(dataset,ui,()=>log);
     }else $('#accuracy').hidden=true;
-    loading=false;show();sync();
+    loading=false;show();
+    if(onDevice)return;
+    sync();
     setInterval(sync,30*60000);
     document.addEventListener('visibilitychange',()=>{show();sync()});
     window.addEventListener('online',sync);
