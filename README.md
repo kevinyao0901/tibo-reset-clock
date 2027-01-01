@@ -1,12 +1,16 @@
 # Tibo Reset · 全球重置时钟
 
-**[Download Android APK](https://github.com/kevinyao0901/tibo-reset-clock/releases/download/v1.0.0/Tibo-Reset-1.0.0-Android.apk) · [Windows x64 ZIP](https://github.com/kevinyao0901/tibo-reset-clock/releases/download/v1.0.0/Tibo-Reset-1.0.0-Windows-x64.zip) · [SHA-256 checksums](https://github.com/kevinyao0901/tibo-reset-clock/releases/download/v1.0.0/SHA256SUMS.txt)**
+**[Download Android APK](https://github.com/kevinyao0901/tibo-reset-clock/releases/download/v1.1.0/Tibo-Reset-1.1.0-Android.apk) · [Windows x64 ZIP](https://github.com/kevinyao0901/tibo-reset-clock/releases/download/v1.1.0/Tibo-Reset-1.1.0-Windows-x64.zip) · [SHA-256 checksums](https://github.com/kevinyao0901/tibo-reset-clock/releases/download/v1.1.0/SHA256SUMS.txt)**
 
-Android 9+ needs a current Android System WebView. Windows 10/11 x64 needs Microsoft Edge WebView2 Runtime. Extract the whole ZIP and run **Tibo Reset.exe**. The APK is signed with this project's key. The Windows executable has no Authenticode signature. These are direct downloads. [Release notes and setup](https://github.com/kevinyao0901/tibo-reset-clock/releases/tag/v1.0.0) · [Build the apps](packaging/README.md)
+Android 9+ needs a current Android System WebView. Windows 10/11 x64 needs Microsoft Edge WebView2 Runtime. Extract the whole ZIP and run **Tibo Reset.exe**. The APK is signed with this project's key. The Windows executable has no Authenticode signature. These are direct downloads. [Release notes and setup](https://github.com/kevinyao0901/tibo-reset-clock/releases/tag/v1.1.0) · [Build the apps](packaging/README.md)
+
+**Background notifications** · Tap the bell next to **Next reset**, choose announcements, observed resets or both, then save. Allow Android notifications if prompted. Select **Send test notification** to check delivery. Android requests a check every 15 minutes, subject to OS battery policy. Windows checks every five minutes in the tray after closing the window. Android Force stop or Windows Quit stops checks until the app is opened again. Neither platform requires a server you operate.
+
+**后台提醒** · 点击「下次重置」旁的「提醒」，选择「重置预告」「已观测到重置」或两者并保存。按提示允许通知，点击「发送测试通知」检查设置。Android 每 15 分钟安排一次检查，系统省电策略可能延迟。Windows 关闭窗口后会在托盘每五分钟检查一次。强行停止安卓应用或从 Windows 托盘退出后，需重新打开应用。
 
 In the apps, select **Posts → Latest on X**. Your device fetches @thsottiaux’s posts through the [public mirror](https://codex-reset.com/) about every five minutes while visible. No X login, paid API, hosted dashboard or GitHub job is needed. The clock uses reset times and keeps post times separate. The forecast is calculated on the device after a fresh sync. The app keeps its own history, so a missed post can make its forecast differ from the website. Offline, you can use bundled history and the last saved data. Opening the original post or video uses your browser.
 
-**安卓和 Windows 本地版** · 安卓 9 及以上需使用新版系统 WebView。Windows 10/11 x64 需安装 WebView2 运行时，完整解压后打开 **Tibo Reset.exe**。在「推文动态 → 最近的 X 动态」中查看原帖。前台运行时，每台设备约每五分钟直接读取一次[公开镜像](https://codex-reset.com/)，无需登录或付费 API。预告时间和推文发布时间分开显示。首次成功同步后在本机计算下周预测，离线可查看内置历史和上次缓存。应用关闭后停止轮询，镜像延迟或漏帖可能导致与网页版的结果不同。
+**安卓和 Windows 本地版** · 安卓 9 及以上需使用新版系统 WebView。Windows 10/11 x64 需安装 WebView2 运行时，完整解压后打开 **Tibo Reset.exe**。在「推文动态 → 最近的 X 动态」中查看原帖。前台运行时，每台设备约每五分钟直接读取一次[公开镜像](https://codex-reset.com/)，无需登录或付费 API。预告时间和推文发布时间分开显示。首次成功同步后在本机计算下周预测，离线可查看内置历史和上次缓存。未开启通知时关闭应用会停止轮询，镜像延迟或漏帖可能导致与网页版的结果不同。
 
 在 3D 地球上选择城市，查看 @thsottiaux 公告中的 Codex 重置时间，追踪镜像观测并导出手机日历。独立项目，与 OpenAI 无隶属关系。
 

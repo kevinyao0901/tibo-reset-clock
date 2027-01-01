@@ -7,12 +7,12 @@ Requires Windows 10/11 x64 and Microsoft Edge WebView2 Runtime.
 https://developer.microsoft.com/microsoft-edge/webview2/
 The executable is not Authenticode-signed. Verify the ZIP against the SHA256SUMS.txt on the project's GitHub release.
 
-The interface, history and forecast model are bundled. This device fetches the public mirror directly while the app is visible, about every five minutes. No account or API key required. Offline, you can use the bundled history and previously saved data. The mirror may lag or miss a post. External links and the optional video open in your browser. Data stays in %LOCALAPPDATA%\TiboReset. Closing the app stops polling.
+The interface, history and forecast model are bundled. This device fetches the public mirror directly while the app is visible, about every five minutes. No account or API key required. Offline, you can use the bundled history and previously saved data. The mirror may lag or miss a post. External links and the optional video open in your browser. Data stays in %LOCALAPPDATA%\TiboReset. Alerts are optional. Click the bell next to Next reset, choose announcements and/or observations, then Save changes. Use Send test notification to check your system settings. With alerts on, closing the window keeps the app in the system tray. Double-click the tray icon to reopen it. Choose Quit and stop checks to exit. Reopen the app after signing in again.
 
 Windows 版使用说明
 请完整解压后运行 Tibo Reset.exe。保留 www 文件夹及所有 DLL。需要 Windows 10/11 x64 和 WebView2 运行时。
 在「推文动态」中点击「最近的 X 动态」查看推文，点击同步时间可手动刷新。
-无需登录或 API 密钥。应用在前台约每五分钟直接读取一次公开镜像，关闭后停止。无网络时可查看内置历史及本机缓存。镜像可能延迟或遗漏。外部链接与介绍视频将在浏览器打开。
+无需登录或 API 密钥。应用在前台约每五分钟直接读取一次公开镜像，点击「下次重置」旁的「提醒」，选择预告或观测通知并保存。开启后，关闭窗口会继续在托盘运行，双击图标恢复。右键选择「退出并停止检查」可彻底关闭，重新登录 Windows 后需再次打开。无网络时可查看内置历史及本机缓存。镜像可能延迟或遗漏。外部链接与介绍视频将在浏览器打开。
 
 Data: codex-reset.com https://codex-reset.com/
 Earth imagery: NASA Earth Observatory https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/

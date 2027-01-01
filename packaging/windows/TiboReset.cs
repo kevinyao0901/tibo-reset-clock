@@ -10,13 +10,27 @@ internal sealed class TiboReset : Form {
     const string Host = "tibo-reset.example";
     readonly WebView2 web = new WebView2();
     readonly bool diagnostics;
+    WindowsAlerts alerts;
+    bool quitting;
     readonly Timer timeout = new Timer { Interval = 45000 };
 
     [STAThread]
     static void Main(string[] args) {
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
-        Application.Run(new TiboReset(Array.IndexOf(args,"--diagnostics") >= 0));
+        System.Net.ServicePointManager.SecurityProtocol=System.Net.SecurityProtocolType.Tls12;
+        if(Array.IndexOf(args,"--diagnostics")>=0){Application.Run(new TiboReset(true));return;}
+        bool first;
+        using(var reopen=new System.Threading.EventWaitHandle(false,System.Threading.EventResetMode.AutoReset,@"Local\TiboReset.Instance",out first)){
+            if(!first){reopen.Set();return;}
+            var window=new TiboReset(false);
+            window.CreateControl();
+            var listener=System.Threading.ThreadPool.RegisterWaitForSingleObject(reopen,(s,t)=>{
+                if(window.IsHandleCreated&&!window.IsDisposed)window.BeginInvoke((Action)window.RestoreWindow);
+            },null,-1,false);
+            Application.Run(window);
+            listener.Unregister(null);
+        }
     }
 
     TiboReset(bool check) {
@@ -37,9 +51,59 @@ internal sealed class TiboReset : Form {
         web.DefaultBackgroundColor = BackColor;
         Controls.Add(web);
         Shown += Start;
+        Resize += delegate{
+            if(alerts!=null&&Visible){
+                alerts.InTray=WindowState==FormWindowState.Minimized;
+                if(alerts.InTray)alerts.Poll();
+            }
+        };
     }
 
+    void RestoreWindow(){
+        if(alerts!=null)alerts.InTray=false;
+        Show();web.Visible=true;
+        if(WindowState==FormWindowState.Minimized)WindowState=FormWindowState.Normal;
+        Activate();
+    }
+    protected override void OnFormClosing(FormClosingEventArgs e){
+        if(!quitting&&e.CloseReason==CloseReason.UserClosing&&alerts!=null&&alerts.Mode!=0){
+            e.Cancel=true;
+            web.Visible=false;Hide();alerts.InTray=true;alerts.Poll();
+            return;
+        }
+        if(alerts!=null)alerts.Dispose();
+        base.OnFormClosing(e);
+    }
+    void HandleAlertMessage(string cmd){
+        string status="state";
+        try{
+            if(cmd=="state:zh"||cmd=="state:en")alerts.Language(cmd=="state:zh");
+            else if(cmd=="test"){alerts.Test();status="test";}
+            else if(cmd.StartsWith("feed:",StringComparison.Ordinal)){alerts.ProcessFeed(cmd.Substring(5));return;}
+            else if(cmd.StartsWith("save:",StringComparison.Ordinal)&&cmd.Length==6&&cmd[5]>='0'&&cmd[5]<='3'){
+                alerts.Configure(cmd[5]-'0');status="saved";
+            }else return;
+        }catch{status="failed";}
+        web.CoreWebView2.PostWebMessageAsString(alerts.Mode+"|"+alerts.Last+"|"+status);
+    }
+    bool checking;
+    async void CheckBackground(){
+        if(checking)return;
+        checking=true;
+        try{
+            alerts.Configure(3);
+            Close();
+            if(Visible||!alerts.InTray){Finish(5);return;}
+            for(int n=0;n<100&&alerts.Last==0;n++)await System.Threading.Tasks.Task.Delay(250);
+            if(alerts.Last==0){Finish(6);return;}
+            RestoreWindow();
+            if(!Visible||alerts.InTray){Finish(7);return;}
+            alerts.Configure(0);
+            Finish(alerts.Mode==0?0:8);
+        }catch{Finish(9);}
+    }
     void Finish(int code) {
+        quitting=true;
         timeout.Stop();
         Environment.ExitCode = code;
         Close();
@@ -65,8 +129,8 @@ internal sealed class TiboReset : Form {
             app.SetVirtualHostNameToFolderMapping(Host,path,CoreWebView2HostResourceAccessKind.Deny);
             app.Settings.AreHostObjectsAllowed=false;
             app.Settings.IsStatusBarEnabled=false;
-            app.Settings.IsWebMessageEnabled=diagnostics;
-            app.Settings.UserAgent+=" TiboReset/1.0 (+https://github.com/kevinyao0901/tibo-reset-clock)";
+            app.Settings.IsWebMessageEnabled=true;
+            app.Settings.UserAgent+=" TiboReset/1.1 (+https://github.com/kevinyao0901/tibo-reset-clock)";
             app.PermissionRequested+=(s,p)=>{p.State=CoreWebView2PermissionState.Deny;};
             app.NewWindowRequested+=(s,n)=>{n.Handled=true;if(n.IsUserInitiated)OpenLink(n.Uri);};
             app.NavigationStarting+=(s,n)=>{
@@ -74,14 +138,15 @@ internal sealed class TiboReset : Form {
                 n.Cancel=true;
                 if(n.IsUserInitiated)OpenLink(n.Uri);
             };
-            if(diagnostics) {
-                app.WebMessageReceived+=(s,msg)=>{
-                    string status=msg.TryGetWebMessageAsString();
-                    if(status=="live")Finish(0);
-                    else if(status=="offline")Finish(3);
-                    else if(status=="error")Finish(4);
-                };
-            }
+            alerts=new WindowsAlerts(path,Icon,RestoreWindow,delegate{quitting=true;Close();},diagnostics?profile:null);
+            app.WebMessageReceived+=(s,msg)=>{
+                if(!msg.Source.StartsWith("https://"+Host+"/",StringComparison.Ordinal))return;
+                string cmd=msg.TryGetWebMessageAsString();
+                if(diagnostics&&cmd=="live"){BeginInvoke((Action)CheckBackground);return;}
+                if(diagnostics&&cmd=="offline"){Finish(3);return;}
+                if(diagnostics&&cmd=="error"){Finish(4);return;}
+                HandleAlertMessage(cmd);
+            };
             app.Navigate("https://"+Host+"/index.html"+(diagnostics?"?check=1":""));
         } catch(Exception ex) {
             if(!diagnostics) MessageBox.Show(this,ex.Message+"\nCheck that the ZIP is fully extracted and Microsoft Edge WebView2 Runtime is installed.","Tibo Reset");

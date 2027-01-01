@@ -1,15 +1,21 @@
-Run Tibo Reset on your own device. The globe, calendar, history, replay postcards and weekly model are bundled.
+**Background alerts for Android and Windows**
 
-- **Android 9+** · Download the signed APK. Use an up-to-date Android System WebView.
-- **Windows 10/11 x64** · Extract the ZIP and open **Tibo Reset.exe**. Keep the DLLs and www folder beside it. Requires [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). The Windows executable is unsigned.
-- **Posts → Latest on X** shows recent posts and their original links. The reset calendar uses the time of the reset. The timestamp beside a post shows when it was published.
+Click the bell beside **Next reset**, choose **Tibo announces a reset**, **Reset observed**, or both, and select **Save changes**. Allow notifications if prompted. Use **Send test notification** to check delivery.
 
-Each device reads @thsottiaux through the free public mirror about every five minutes while visible. There is no paid X API, login or dependency on the hosted site for tracking. Forecasts are calculated locally after the first successful sync. Internet is required for new posts. Closing the app stops polling. Offline mode uses bundled history and saved data. The mirror may miss or delay posts.
+- **Android 9+** · Install the signed APK over v1.0.0. A current Android System WebView is required. Android schedules a network check every 15 minutes after the app closes. Battery settings can delay checks. Force stop suspends them until you reopen the app.
+- **Windows 10/11 x64** · Exit the previous version, extract the complete ZIP and open **Tibo Reset.exe**. With alerts enabled, closing the window leaves Tibo Reset checking every five minutes in the system tray. Double-click the tray icon to reopen. **Quit and stop checks** exits. Open the app again after signing in. Requires [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). The executable is unsigned.
 
-安卓 9 及以上可下载已签名的 APK，请保持系统 WebView 为最新版本。Windows 10/11 x64 需要 WebView2 运行时，请完整解压 ZIP 后运行 **Tibo Reset.exe**。Windows 程序未做代码签名。
+The apps read @thsottiaux through the public mirror and keep alert preferences and deduplication history on the device. Notifications are off by default. The apps ignore events before opt-in, stale snapshots and events older than 48 hours. When a reset is already observed on first detection, only the observation is eligible. The observation comes from the mirror’s quota checks. Individual accounts can update later. Network and mirror delays may cause late or missed notifications.
 
-在「推文动态 → 最近的 X 动态」中查看 @thsottiaux 最近的推文。应用在前台时，每台设备约每五分钟直接读取公开镜像，无需登录或付费 API。首次成功同步后在本机计算下周预测。关闭应用后停止轮询，离线时可查看内置记录和缓存数据。镜像可能延迟或漏帖。
+**Android 和 Windows 后台提醒**
 
-**Verification** · 65 automated tests passed. The extracted Windows app passed its live startup check. The Android signature, package structure and shared assets were verified. The APK has not been tested on a physical phone. SHA256SUMS.txt covers both downloads.
+点击「下次重置」旁的「提醒」，选择「重置预告」「已观测到重置」或两者，点击「保存设置」。按提示允许通知，点击「发送测试通知」确认系统设置。
 
-[Data: codex-reset.com](https://codex-reset.com/) · [NASA Earth Observatory](https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/) · Independent project, unaffiliated with OpenAI or X.
+- **安卓 9 及以上** · 可直接覆盖安装旧版。关闭界面后，系统每 15 分钟安排一次联网检查。省电限制可能导致延迟。强行停止后需重新打开。
+- **Windows 10/11 x64** · 退出旧版，完整解压 ZIP 后启动 **Tibo Reset.exe**。开启提醒后关闭窗口，程序在系统托盘每五分钟检查一次。双击图标可恢复窗口，右键可退出。重新登录后需再次启动。需要 WebView2 运行时，程序未做代码签名。
+
+提醒默认关闭，设置与去重记录保存在本机。不会推送开启前的旧消息或超过 48 小时的记录。首次读取时如已观测到重置，仅提醒观测结果。镜像可能延迟或漏帖，个人账户到账时间可能不同。
+
+**Verification** · 65 application tests and 24 alert cases per platform. Windows diagnostics exercised the local UI, close to tray, native live check, restore and disable with notification delivery suppressed. The APK signature and contents were checked. Android job execution and actual notification delivery on physical devices remain unverified.
+
+[Data: codex-reset.com](https://codex-reset.com/) · [NASA Earth Observatory](https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/) · Independent project.

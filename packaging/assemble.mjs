@@ -34,7 +34,7 @@ export function bundle(out){
       write(dest,read(src,'utf8').replace(/(from\s+['"]\.[^'"]+)\.mjs(['"])/g,'$1.js$2'));
     }else copy(src,dest);
   }
-  for(const file of ['device.css','device.js'])copy(join(home,file),join(out,file));
+  for(const file of ['device.css','device.js','alert-rules.json'])copy(join(home,file),join(out,file));
   write(join(out,'seed.json'),JSON.stringify({archive,source:'https://codex-reset.com/',fetchedAt:'2026-12-30T04:12:12.000Z',events}));
   write(join(out,'replay.json'),JSON.stringify(dataset));
 }
@@ -49,7 +49,7 @@ function build(){
   const java=join(process.env.JAVA_HOME,'bin');
   const tools=process.env.ANDROID_BUILD_TOOLS,platform=process.env.ANDROID_JAR;
   const run=(bin,args,cwd=scratch)=>execFileSync(bin,args,{cwd,windowsHide:true,stdio:'inherit'});
-  const apk='Tibo-Reset-1.0.0-Android.apk',zip='Tibo-Reset-1.0.0-Windows-x64.zip';
+  const apk='Tibo-Reset-1.1.0-Android.apk',zip='Tibo-Reset-1.1.0-Windows-x64.zip';
   bundle(web);
   console.log('Work directory',scratch);
   const icon=read(join(web,'icon-192.png'));
@@ -68,15 +68,17 @@ function build(){
   run(join(process.env.WINDIR,'Microsoft.NET','Framework64','v4.0.30319','csc.exe'),[
     '/nologo','/target:winexe','/platform:x64','/optimize+','/win32icon:app.ico',
     '/win32manifest:'+join(win,'app.manifest'),'/out:'+join(app,'Tibo Reset.exe'),
-    ...dlls.map(d=>'/reference:'+join(net,d)),join(win,'TiboReset.cs')]);
+    '/reference:System.Web.Extensions.dll',...dlls.map(d=>'/reference:'+join(net,d)),join(win,'TiboReset.cs'),join(win,'WindowsAlerts.cs'),join(win,'AlertFeed.cs')]);
   run('tar.exe',['-a','-cf',zip,'Tibo Reset']);
   const classes=folder(join(scratch,'classes')),dex=folder(join(scratch,'dex'));
   folder(join(scratch,'res','drawable-nodpi'));
   copy(join(web,'icon-192.png'),join(scratch,'res','drawable-nodpi','icon.png'));
+  folder(join(scratch,'res','drawable'));
+  copy(join(android,'notify.xml'),join(scratch,'res','drawable','notify.xml'));
   const aapt2=join(tools,'aapt2.exe');
   run(aapt2,['compile','--dir','res','-o','res.zip']);
   run(aapt2,['link','-o','unsigned.apk','-I',platform,'--manifest',join(android,'AndroidManifest.xml'),'res.zip']);
-  run(join(java,'javac.exe'),['-encoding','UTF-8','-source','8','-target','8','-bootclasspath',join(tools,'core-lambda-stubs.jar')+';'+platform,'-d',classes,join(android,'MainActivity.java')]);
+  run(join(java,'javac.exe'),['-encoding','UTF-8','-source','8','-target','8','-bootclasspath',join(tools,'core-lambda-stubs.jar')+';'+platform,'-d',classes,...['MainActivity.java','AlertFeed.java','ResetJob.java'].map(file=>join(android,file))]);
   const classFiles=readdirSync(classes,{recursive:true}).filter(n=>n.endsWith('.class')).map(n=>join(classes,n));
   run(join(java,'java.exe'),['-cp',join(tools,'lib','d8.jar'),'com.android.tools.r8.D8','--release','--lib',platform,'--min-api','28','--output',dex,...classFiles]);
   copy(join(dex,'classes.dex'),join(scratch,'classes.dex'));

@@ -47,7 +47,9 @@ export function monitor(fn){
     save(delayKey,now+61000);
     send(snapshot,'pending');
     try{
-      const data=await fetchMirror();
+      const data=await fetchMirror(onDevice?{onFeed:feed=>{
+        window.dispatchEvent(new CustomEvent('tibo-feed',{detail:feed}));
+      }}:undefined);
       // Preserve dated posts after they rotate off the short feed. A newer
       // dated announcement replaces its earlier, day-only placeholder.
       const events=new Map((snapshot?.events||[]).map(e=>[e.id,e]));

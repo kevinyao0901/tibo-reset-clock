@@ -42,7 +42,7 @@ public final class MainActivity extends Activity {
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
-        s.setUserAgentString(s.getUserAgentString()+" TiboReset/1.0 (+https://github.com/kevinyao0901/tibo-reset-clock)");
+        s.setUserAgentString(s.getUserAgentString()+" TiboReset/1.1 (+https://github.com/kevinyao0901/tibo-reset-clock)");
         web.setWebViewClient(new WebViewClient(){
             @Override public boolean shouldOverrideUrlLoading(WebView view,WebResourceRequest request){
                 Uri u=request.getUrl();
@@ -75,7 +75,71 @@ public final class MainActivity extends Activity {
         });
         web.setWebChromeClient(new WebChromeClient());
         web.addJavascriptInterface(new Export(),"TiboFiles");
-        web.loadUrl(HOME+"index.html");
+        web.addJavascriptInterface(new Alerts(),"TiboAlerts");
+        web.loadUrl(HOME+"index.html"+("tibo.POSTS".equals(getIntent().getAction())?"#timeline":""));
+    }
+    private int pendingAlerts;
+    private void alertState(String result){
+        if(web==null||web.getUrl()==null||!web.getUrl().startsWith(HOME))return;
+        int flags=ResetJob.mode(this);
+        long last=ResetJob.store(this).getLong("last",0);
+        if("blocked".equals(result))ResetJob.store(this).edit().putBoolean("denied",true).apply();
+        if("saved".equals(result)||ResetJob.allowed(this))ResetJob.store(this).edit().remove("denied").apply();
+        if((flags!=0||ResetJob.store(this).getBoolean("denied",false))&&!ResetJob.allowed(this))result="blocked";
+        web.evaluateJavascript("window.tiboAlertState?.("+flags+","+last+",'"+result+"')",null);
+    }
+    private void configureAlerts(int flags){
+        try{alertState(ResetJob.configure(this,flags)?"saved":"blocked");}
+        catch(Exception e){alertState("failed");}
+    }
+    public final class Alerts {
+        @JavascriptInterface public void message(String value){
+            if(value==null||value.length()>2000010)return;
+            if(value.startsWith("feed:")){
+                ResetJob.foreground(getApplicationContext(),value.substring(5));return;
+            }
+            runOnUiThread(()->{
+                if(web==null||web.getUrl()==null||!web.getUrl().startsWith(HOME))return;
+                if(value.equals("state:en")||value.equals("state:zh")){
+                    ResetJob.store(MainActivity.this).edit().putBoolean("zh",value.endsWith("zh")).apply();
+                    alertState("state");
+                }else if(value.equals("test")&&ResetJob.mode(MainActivity.this)>0){
+                    if(ResetJob.allowed(MainActivity.this)){
+                        ResetJob.notifyUser(MainActivity.this,null);alertState("test");
+                    }else alertState("blocked");
+                }else if(value.equals("settings")){
+                    try{startActivity(new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE,getPackageName()));}
+                    catch(Exception e){alertState("failed");}
+                }else if(value.matches("save:[0-3]")){
+                    int flags=value.charAt(5)-'0';
+                    if(flags>0&&android.os.Build.VERSION.SDK_INT>=33&&
+                        checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)!=android.content.pm.PackageManager.PERMISSION_GRANTED){
+                        pendingAlerts=flags;
+                        requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS},7);
+                    }else configureAlerts(flags);
+                }
+            });
+        }
+    }
+    @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] results){
+        super.onRequestPermissionsResult(code,permissions,results);
+        if(code!=7)return;
+        if(results.length>0&&results[0]==android.content.pm.PackageManager.PERMISSION_GRANTED&&pendingAlerts>0)
+            configureAlerts(pendingAlerts);
+        else alertState("blocked");
+        pendingAlerts=0;
+    }
+    @Override protected void onResume(){
+        super.onResume();
+        if(ResetJob.mode(this)!=0){
+            try{ResetJob.schedule(this);}catch(Exception ignored){}
+        }
+        alertState("state");
+    }
+    @Override protected void onNewIntent(Intent intent){
+        super.onNewIntent(intent);
+        if("tibo.POSTS".equals(intent.getAction()))web.evaluateJavascript("document.querySelector('dialog[open]')?.close();location.hash='timeline';document.getElementById('timeline')?.scrollIntoView()",null);
     }
     private static String type(String name){
         switch(name.substring(name.lastIndexOf('.')+1)){
@@ -130,6 +194,6 @@ public final class MainActivity extends Activity {
         });
     }
     @Override protected void onDestroy(){
-        web.removeJavascriptInterface("TiboFiles");web.destroy();web=null;super.onDestroy();
+        web.removeJavascriptInterface("TiboAlerts");web.removeJavascriptInterface("TiboFiles");web.destroy();web=null;super.onDestroy();
     }
 }

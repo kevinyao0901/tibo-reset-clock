@@ -6,3 +6,28 @@
   .feedEnd a{order:3;flex-basis:100%}
   .feedEnd button{min-height:40px}
 }
+.alertBell{display:inline-flex;align-items:center;gap:5px;margin-left:auto;color:#9acbff;border:1px solid #315580;background:#102441;border-radius:24px;padding:6px 10px;font-size:.78rem;min-height:34px;white-space:nowrap}
+.alertBell:hover,.alertBell:focus-visible{border-color:#93c7ff}
+.alertBell.active{border-color:#287668;color:#7befd3;background:#123037}
+.alertBell svg{width:16px;height:16px}
+.alertRow{display:flex;gap:16px;justify-content:space-between;align-items:center;padding:16px 0;border-top:1px solid #27405c;cursor:pointer}
+.alertRow span,.alertRow small{display:block}
+.alertRow strong{font-size:.98rem;font-weight:570}
+.alertRow small{font-size:.85rem;line-height:1.5;margin-top:4px;color:#a9bad0}
+.alertRow input{appearance:none;flex:0 0 46px;margin:0;border:1px solid #506480;border-radius:24px;padding:3px;background:#263b55;width:46px;height:27px;cursor:pointer}
+.alertRow input:checked{background:#2182eb;border-color:#479efb}
+.alertRow input:before{content:'';display:block;width:19px;height:19px;border-radius:50%;background:white;box-shadow:0 1px 4px #0005}
+.alertRow input:checked:before{transform:translateX(19px)}
+.alertRow input:focus-visible{outline:2px solid #84baff;outline-offset:4px}
+.alertPanel .detail{margin:6px 0 14px;background:#0b192e;color:#aebfd6;padding:12px 14px;border-radius:12px;font-size:.84rem}
+.alertStatus{font-size:.86rem;color:#8cd1fd}
+.alertFooter{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}
+.alertFooter button{min-height:40px;color:#8fc8ff;font-size:.84rem}
+@media(max-width:400px){.trackLabel:has(#eventTag:not([hidden])) .alertBell span{display:none}}
+@media(prefers-reduced-motion:no-preference){.alertRow input:before{transition:transform .18s ease}}
+@media(max-width:740px){
+  #tracking .trackLabel,#tracking #nextTitle{grid-column:1/-1}
+  #tracking #nextTitle{margin-top:7px;text-align:left}
+  #tracking #nextDetail{justify-content:flex-start}
+  #tracking .alertBell{min-height:40px;padding-inline:13px}
+}
