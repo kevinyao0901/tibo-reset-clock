@@ -39,6 +39,7 @@ const suffix=e=>({before:t(" deadline",' 前'),around:t(" approx.",' 左右'),ob
 const translatedDetail=e=>{
   if(!en||!e.detail)return e.detail;
   if(e.precision==='observed')return 'The mirror detected a quota update. Timing may vary by account.';
+  if(e.dateBasis==='relative')return 'Calculated from the original post time using “'+e.relative+'”.';
   if(e.type==='day')return 'Tibo gave a Pacific calendar date. The exact time is still unknown.';
   const stamp=e.detail.match(/为 (.*?) (?:前|左右)/)?.[1];
   if(stamp)return e.precision==='before'?'Tibo gave a deadline of '+stamp+'. The reset may arrive sooner.':'Tibo estimated '+stamp+'. The actual time may vary.';
@@ -345,7 +346,7 @@ function updateSync(data){
 function postReader(){
   open(t('Tibo on X','Tibo 的 X 动态'));
   const entries=(source.recentPosts||[]).filter(p=>/^\d{18,19}$/.test(p.id)&&Number.isFinite(Date.parse(p.at)));
-  box.append(node('p','detail',t('This device checks @thsottiaux through the public mirror every five minutes while the app is visible. Times below are post times in ','应用在前台时，本机会每五分钟通过公开镜像读取 @thsottiaux 的动态。下方按发帖时间显示，时区为 ')+cityName(current)+t('. Open a post for the full text.','。点开可查看原文。')));
+  box.append(node('p','detail',t('This device checks @thsottiaux through the public mirror about every three minutes while the app is visible. Times below are post times in ','应用在前台时，本机会约每三分钟通过公开镜像读取 @thsottiaux 的动态。下方按发帖时间显示，时区为 ')+cityName(current)+t('. Open a post for the full text.','。点开可查看原文。')));
   const stamp=source.lastChecked?' · '+when(source.lastChecked):'';
   box.append(button((syncLabels[source.status]||t('Loading','读取中'))+stamp+'  ›',syncInfo,'link'));
   if(!entries.length)box.append(node('p','detail',t('Connect to load recent posts. Saved reset records are available in History.','联网即可读取最近的推文，已保存的重置记录可在历史中查看。')));
@@ -365,8 +366,8 @@ function syncInfo(){
   const date=source.lastChecked||source.fetchedAt;
   if(date)box.append(node('p','subtle',(source.lastChecked?t("Last successful sync",'上次成功读取'):t("Bundled records updated",'内置记录更新于'))+' · '+when(date)+' · '+cityName(current)));
   if(source.fetchedAt)box.append(node('p','subtle',t("Mirror checked ",'镜像抓取于 ')+when(source.fetchedAt)+' · '+cityName(current)));
-  box.append(node('p','detail',t("The tracker checks the mirror every five minutes while open and catches up when you return. Reports can arrive late. Only posts with a usable reset time and verified observations appear in the feed.",'页面打开时每 5 分钟检查一次，回到页面时补读镜像归档。镜像可能有延迟，仅展示能识别重置时间的推文和独立监测记录。')));
-  box.append(node('p','detail',t("With alerts enabled, Android and Windows notify you when they detect Tibo’s reset announcement. The goal is within 10 minutes of the post. Android background checks run about every 15 minutes and may take longer.",'开启提醒后，安卓和 Windows 应用一旦检测到 Tibo 的重置预告就会通知你，目标是在发帖后 10 分钟内送达。安卓后台约每 15 分钟检查一次，实际可能更晚。')));
+  box.append(node('p','detail',onDevice?t('The app checks the mirror about every three minutes. Only posts with a usable reset time and verified observations appear on the calendar.','应用约每三分钟检查一次镜像。仅将提供重置时间或已观测到重置的记录加入日历。'):t('This page checks the mirror every five minutes while open and catches up when you return. Reports can arrive late.','页面打开时每 5 分钟检查一次，回到页面时补读镜像归档。镜像可能有延迟。')));
+  box.append(node('p','detail',t("The Android live watch and Windows tray check about every 3 minutes. Enable both alerts to hear about Tibo’s post and the observed reset. We aim for 10 minutes from the post. Mirror delays, sleep or network issues can take longer. Unclear posts link to X.",'安卓实时监测与 Windows 托盘约每 3 分钟检查一次。开启两项提醒可分别收到预告和重置观测通知。预告目标为发帖后 10 分钟内送达，镜像、休眠或网络问题可能导致延迟。措辞不确定时可点开 X 原帖。')));
   if(onDevice)box.append(button(t('Recent X posts on this device','本机最近的 X 动态'),postReader,'link'));
   box.append(credit());
   const b=button(t("Sync now",'立即同步'),refresh,'primary');box.append(b);

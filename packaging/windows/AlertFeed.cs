@@ -7,18 +7,22 @@ using Row = System.Collections.Generic.Dictionary<string,object>;
 
 internal sealed class AlertFeed {
     internal sealed class Event {
-        public string Id;
+        public string Id,Original;
         public long Observed;
-        public string Key {get {return (Observed>0?"c":"a")+Id;}}
+        public string Key {get {return (Observed>0?"c":Original!=null?"u":"a")+Id;}}
     }
-    readonly Regex url,exclude,subject,timing,completed;
+    readonly Regex url,exclude,subject,timing,completed,ignore,hint;
+    internal const int Tick=15000;
+    internal static bool Due(long now,long last,long attempted,long retryAt){
+        return now>=retryAt&&now-Math.Max(last,attempted)>=180000L;
+    }
     const long History=48L*60*60*1000;
     static Regex Pattern(Row data,string name){
         return new Regex((string)data[name],RegexOptions.IgnoreCase|RegexOptions.CultureInvariant,TimeSpan.FromMilliseconds(150));
     }
     internal AlertFeed(string rules){
         Row r=new JavaScriptSerializer().Deserialize<Row>(rules);
-        url=Pattern(r,"url");exclude=Pattern(r,"exclude");subject=Pattern(r,"subject");
+        ignore=Pattern(r,"ignore");hint=Pattern(r,"hint");url=Pattern(r,"url");exclude=Pattern(r,"exclude");subject=Pattern(r,"subject");
         timing=Pattern(r,"timing");completed=Pattern(r,"completed");
     }
     static string Text(Row row,string name,string fallback=""){
@@ -35,10 +39,11 @@ internal sealed class AlertFeed {
         Match m=url.Match(Text(row,"url"));
         return m.Success&&m.Groups[1].Value==Text(row,"id")?m.Groups[1].Value:null;
     }
-    bool Matches(string value){
+    int Classify(string value,bool announced,bool original){
         string text=Regex.Replace(Regex.Replace(value,@"https?://\S+",""),@"\s+"," ");
-        return !exclude.IsMatch(text)&&subject.IsMatch(text)&&timing.IsMatch(text)&&
-             (!completed.IsMatch(text)||text.ToLowerInvariant().Contains("tomorrow"));
+        if(ignore.IsMatch(text)||(completed.IsMatch(text)&&!text.ToLowerInvariant().Contains("tomorrow")))return 0;
+        if(!exclude.IsMatch(text)&&((announced&&!original)||(subject.IsMatch(text)&&timing.IsMatch(text))))return 1;
+        return original&&!String.IsNullOrWhiteSpace(text)&&(announced||hint.IsMatch(text))?2:0;
     }
 
     internal List<Event> Scan(string raw,long now,long announcements,long confirmations,HashSet<string> seen){
@@ -54,6 +59,7 @@ internal sealed class AlertFeed {
             string id=Id(row);
             if(id!=null)posts[id]=Text(row,"text");
         }
+        var originals=new HashSet<string>(posts.Keys);
         foreach(object item in (System.Collections.IEnumerable)f["events"]){
             Row row=item as Row;
             string id=Id(row);
@@ -78,9 +84,12 @@ internal sealed class AlertFeed {
                 seen.Add("a"+id);seen.Add("c"+id);
                 if(seen.Add("t"+observed)&&confirmations>0&&observed>=confirmations&&observed>=now-History)
                     alerts.Add(new Event{Id=id,Observed=observed});
-            }else if(announcements>0&&post>=announcements&&post>=now-History&&
-                (announced||Matches(posts[id]))&&seen.Add("a"+id)){
-                alerts.Add(new Event{Id=id});
+            }else if(announcements>0&&post>=announcements&&post>=now-History&&!seen.Contains("a"+id)){
+                int kind=Classify(posts[id],announced,originals.Contains(id));
+                if(kind>0){
+                    seen.Add("a"+id);
+                    alerts.Add(new Event{Id=id,Original=kind==2?posts[id]:null});
+                }
             }
         }
         return alerts;

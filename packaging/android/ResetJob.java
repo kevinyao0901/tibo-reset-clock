@@ -56,12 +56,18 @@ public final class ResetJob extends JobService {
             title=zh?"已观测到 Codex 重置":"Codex reset observed";
             String time=new SimpleDateFormat("MMM d HH:mm z",zh?Locale.CHINESE:Locale.ENGLISH).format(new Date(event.observed));
             body=time+(zh?" · 各账户到账时间可能不同。":" · Timing can vary by account.");
+        }else if(event.original!=null){
+            title=zh?"可能与重置有关 · Tibo 原帖":"Possible reset · Tibo on X";
+            body=event.original;
         }else{
             title=zh?"Tibo 预告了 Codex 重置":"Tibo announced a Codex reset";
             body=zh?"打开查看最新预告及当地时间。":"Open for the latest details and local timing.";
         }
         Intent open=new Intent(c,MainActivity.class).setAction("tibo.POSTS")
             .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        if(event!=null&&event.original!=null)
+            open=new Intent(Intent.ACTION_VIEW,android.net.Uri.parse("https://x.com/thsottiaux/status/"+event.id))
+                .addCategory(Intent.CATEGORY_BROWSABLE);
         PendingIntent tap=PendingIntent.getActivity(c,0,open,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
         Notification n=new Notification.Builder(c,CHANNEL)
             .setSmallIcon(c.getResources().getIdentifier("notify","drawable",c.getPackageName()))
@@ -90,31 +96,50 @@ public final class ResetJob extends JobService {
         for(AlertFeed.Event event:feed.scan(raw,now,p.getLong("ann",0),p.getLong("obs",0),seen))
             notifyUser(c,event);
         p.edit().putLong("last",now).putStringSet("seen",seen).commit();
+        ResetWatch.refresh();
     }
     static void foreground(Context c,String raw){
         if(raw==null||raw.length()>2000000||mode(c)==0)return;
         worker.execute(()->{try{process(c,raw);}catch(Exception ignored){}});
     }
+    // Both the live monitor and the periodic fallback share a single worker.
+    static boolean due(Context c){
+        SharedPreferences prefs=store(c);
+        long now=System.currentTimeMillis();
+        return mode(c)!=0&&allowed(c)&&
+            AlertFeed.due(now,prefs.getLong("last",0),prefs.getLong("attempted",0),prefs.getLong("retry",0));
+    }
+    static boolean poll(Context c){
+        if(!due(c))return true;
+        store(c).edit().putLong("attempted",System.currentTimeMillis()).apply();
+        HttpURLConnection http=null;
+        try{
+            http=(HttpURLConnection)new URL("https://codex-reset.com/api/feed").openConnection();
+            http.setInstanceFollowRedirects(false);
+            http.setConnectTimeout(10000);http.setReadTimeout(15000);http.setUseCaches(false);
+            http.setRequestProperty("User-Agent","TiboReset/1.2 (+https://github.com/kevinyao0901/tibo-reset-clock)");
+            int status=http.getResponseCode();
+            if(status==429||status==503){
+                long now=System.currentTimeMillis();
+                long delay=http.getHeaderFieldInt("Retry-After",-1);
+                long until=delay>=0?now+delay*1000L:http.getHeaderFieldDate("Retry-After",now+180000L);
+                store(c).edit().putLong("retry",until).apply();
+            }
+            if(status!=200)return false;
+            process(c,read(http.getInputStream()));
+            return true;
+        }catch(Exception e){return false;}
+        finally{if(http!=null)http.disconnect();}
+    }
     private volatile JobParameters running;
     @Override public boolean onStartJob(JobParameters job){
-        if(mode(this)==0||!allowed(this)||System.currentTimeMillis()-store(this).getLong("last",0)<240000)return false;
+        if(!due(this))return false;
         running=job;
         worker.execute(()->{
-            boolean retry=false;
-            HttpURLConnection http=null;
-            try{
-                http=(HttpURLConnection)new URL("https://codex-reset.com/api/feed").openConnection();
-                http.setInstanceFollowRedirects(false);
-                http.setConnectTimeout(10000);http.setReadTimeout(15000);http.setUseCaches(false);
-                http.setRequestProperty("User-Agent","TiboReset/1.1 (+https://github.com/kevinyao0901/tibo-reset-clock)");
-                if(http.getResponseCode()!=200)throw new IOException();
-                String raw=read(http.getInputStream());
-                if(running==job)process(this,raw);
-            }catch(Exception e){retry=true;}
-            finally{if(http!=null)http.disconnect();}
-            boolean reschedule=retry;
+            if(running!=job)return;
+            boolean ok=poll(getApplicationContext());
             new Handler(Looper.getMainLooper()).post(()->{
-                if(running==job){running=null;jobFinished(job,reschedule);}
+                if(running==job){running=null;jobFinished(job,!ok);}
             });
         });
         return true;

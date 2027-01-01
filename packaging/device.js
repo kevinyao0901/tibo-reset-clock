@@ -59,12 +59,12 @@ document.addEventListener('DOMContentLoaded',()=>{
     line.append(block,input);panel.append(line);
     return input;
   };
-  const announced=row(t('Tibo announces a reset','重置预告'),t('When a new announcement appears on X.','镜像读到 Tibo 的重置预告时提醒。'));
+  const announced=row(t('Tibo announces a reset','重置预告'),t('Alerts on detection. If the wording is unclear, tap the notification to read Tibo’s original post on X.','一发现预告就提醒。措辞不确定时，点通知查看 Tibo 的 X 原帖。'));
   const confirmed=row(t('Reset observed','已观测到重置'),t('When the mirror detects a quota update. Individual accounts may update later.','镜像观测到额度更新时提醒。各账户到账时间可能不同。'));
-  const cadence=android?t('Android schedules a check every 15 minutes after you close the app. Battery settings can delay it. Force stop pauses checks until you reopen the app.',
-    '关闭应用后，Android 每 15 分钟安排一次检查，省电设置可能导致延迟。强行停止后需重新打开应用。'):
-    t('Closing the window keeps Tibo Reset in the system tray. It checks every five minutes until you quit from the tray or sign out.',
-      '关闭窗口后，应用在系统托盘每五分钟检查一次。从托盘退出或注销后停止检查。');
+  const cadence=android?t('A live notification keeps watch after you close the app. Checks run about every 3 minutes. Sleep, network and battery limits can delay them. Force stop pauses checks. Reopen after a restart.',
+    '关闭应用后，常驻通知会继续监测，约每 3 分钟检查一次。休眠、网络和省电限制可能造成延迟。强行停止会暂停检查，设备重启后请重新打开。'):
+    t('Close the window to keep checking in the tray about every 3 minutes. Sleep and network delays can interrupt checks. Quit from the tray to stop.',
+      '关闭窗口后会在系统托盘约每 3 分钟检查一次。休眠或网络延迟会影响检查。从托盘退出后停止。');
   const save=make('button','primary',t('Save changes','保存设置'));
   const test=make('button','plain',t('Send test notification','发送测试通知'));
   const settings=make('button','link',t('Open notification settings','打开通知设置'));
@@ -88,6 +88,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     update();
     const time=checked?new Date(checked).toLocaleString(zh?'zh-CN':'en',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}):'';
     status.textContent=blocked?t('Notifications are blocked. Allow them in Android settings, then save your choices.','通知已被拦截。请在 Android 设置中允许通知，然后保存选择。'):
+      result==='fallback'?t('Live watch unavailable. Android will use 15-minute checks.','实时监测不可用，安卓将改用 15 分钟检查。'):
       result==='failed'?t('Could not update alerts. Try again.','未能保存提醒，请重试。'):
       result==='test'?t('Test sent. Check your device’s notification settings if it didn’t appear.','已发送测试通知。如未收到，请检查系统通知设置。'):
       !flags?t('Alerts are off.','提醒已关闭。'):

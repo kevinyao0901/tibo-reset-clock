@@ -1,5 +1,5 @@
 Tibo Reset for Windows x64
-1. Extract the entire ZIP to a folder.
+1. Quit any older copy from the tray. Extract this entire ZIP to a new folder.
 2. Open Tibo Reset.exe. Keep the www folder and DLLs beside it.
 3. In Posts, select Latest on X for recent posts, or select the sync time to refresh.
 
@@ -7,12 +7,12 @@ Requires Windows 10/11 x64 and Microsoft Edge WebView2 Runtime.
 https://developer.microsoft.com/microsoft-edge/webview2/
 The executable is not Authenticode-signed. Verify the ZIP against the SHA256SUMS.txt on the project's GitHub release.
 
-The interface, history and forecast model are bundled. This device fetches the public mirror directly while the app is visible, about every five minutes. No account or API key required. Offline, you can use the bundled history and previously saved data. The mirror may lag or miss a post. External links and the optional video open in your browser. Data stays in %LOCALAPPDATA%\TiboReset. Alerts are optional. Click the bell next to Next reset, choose announcements and/or observations, then Save changes. Use Send test notification to check your system settings. With alerts on, closing the window keeps the app in the system tray. Double-click the tray icon to reopen it. Choose Quit and stop checks to exit. Reopen the app after signing in again.
+The interface, history and forecast model are bundled. This device fetches the public mirror directly about every three minutes while open or watching in the tray. No account or API key required. Offline, you can use the bundled history and previously saved data. The mirror may lag or miss a post. External links and the optional video open in your browser. Data stays in %LOCALAPPDATA%\TiboReset. Alerts are optional. Click the bell next to Next reset, choose announcements and/or observations, then Save changes. Use Send test notification to check your system settings. Enable both alerts to hear about the post and the later observation separately. For possible resets, click the notification to see Tibo’s original post. With alerts on, closing the window keeps the app in the system tray. We aim for an alert within 10 minutes of the post. Sleep, network issues and mirror delays can extend that time. Double-click the tray icon to reopen it. Choose Quit and stop checks to exit. Reopen the app after signing in again.
 
 Windows 版使用说明
-请完整解压后运行 Tibo Reset.exe。保留 www 文件夹及所有 DLL。需要 Windows 10/11 x64 和 WebView2 运行时。
+请先从托盘退出旧版，再完整解压后运行 Tibo Reset.exe。保留 www 文件夹及所有 DLL。需要 Windows 10/11 x64 和 WebView2 运行时。
 在「推文动态」中点击「最近的 X 动态」查看推文，点击同步时间可手动刷新。
-无需登录或 API 密钥。应用在前台约每五分钟直接读取一次公开镜像，点击「下次重置」旁的「提醒」，选择预告或观测通知并保存。开启后，关闭窗口会继续在托盘运行，双击图标恢复。右键选择「退出并停止检查」可彻底关闭，重新登录 Windows 后需再次打开。无网络时可查看内置历史及本机缓存。镜像可能延迟或遗漏。外部链接与介绍视频将在浏览器打开。
+无需登录或 API 密钥。应用在前台或托盘运行时约每三分钟直接读取一次公开镜像，点击「下次重置」旁的「提醒」，选择预告或观测通知并保存。两项都开可分别收到预告及观测通知。措辞不确定时，点击通知可查看 Tibo 原帖。目标为发帖后十分钟内送达，休眠、网络和镜像延迟可能造成超时。开启后，关闭窗口会继续在托盘运行，双击图标恢复。右键选择「退出并停止检查」可彻底关闭，重新登录 Windows 后需再次打开。无网络时可查看内置历史及本机缓存。镜像可能延迟或遗漏。外部链接与介绍视频将在浏览器打开。
 
 Data: codex-reset.com https://codex-reset.com/
 Earth imagery: NASA Earth Observatory https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/

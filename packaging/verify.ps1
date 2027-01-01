@@ -1,8 +1,8 @@
 $ErrorActionPreference='Stop'
 $release=Join-Path (Split-Path -Parent $PSScriptRoot) 'release'
 Add-Type -AssemblyName System.IO.Compression.FileSystem
-$apk=[IO.Compression.ZipFile]::OpenRead((Join-Path $release 'Tibo-Reset-1.1.0-Android.apk'))
-$zip=[IO.Compression.ZipFile]::OpenRead((Join-Path $release 'Tibo-Reset-1.1.0-Windows-x64.zip'))
+$apk=[IO.Compression.ZipFile]::OpenRead((Join-Path $release 'Tibo-Reset-1.2.0-Android.apk'))
+$zip=[IO.Compression.ZipFile]::OpenRead((Join-Path $release 'Tibo-Reset-1.2.0-Windows-x64.zip'))
 function Get-EntryDigest($entry) {
     if ($null -eq $entry) {throw 'Missing archive entry'}
     $inputStream=$entry.Open()

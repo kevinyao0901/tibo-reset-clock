@@ -359,9 +359,9 @@ function alertPreview(u){
   appear(u,.35,()=>notice(642,0,'Tibo announced a Codex reset',alertWindow));
   appear(u,1.51,()=>notice(790,1,'Codex reset observed',hm(measured,tokyo.zone)+' JST   ·   Timing varies by account.'));
   appear(u,1.14,()=>{
-    chip(63,962,280,'Android   /   15 min',true);
-    chip(365,962,292,'Windows tray   /   5 min',true);
-    txt('Background checks   ·   Alerts can arrive later',360,1045,21,dim,490);
+    chip(63,962,280,'Android   /   ~3 min',true);
+    chip(365,962,292,'Windows tray   /   ~3 min',true);
+    txt('Live checks   ·   Alerts can arrive later',360,1045,21,dim,490);
   });
 }
 // Animate the clock from icon.svg above a slowly turning horizon.

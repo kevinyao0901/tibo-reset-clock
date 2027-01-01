@@ -1,6 +1,8 @@
 using System;
 using System.IO;
 using System.Net;
+using System.Diagnostics;
+using System.Globalization;
 using System.Drawing;
 using System.Text;
 using System.Threading.Tasks;
@@ -16,7 +18,13 @@ internal sealed class WindowsAlerts : IDisposable {
     }
     readonly string directory,path;
     readonly AlertFeed feed;
-    readonly Timer clock=new Timer {Interval=30000};
+    readonly Timer clock=new Timer {Interval=AlertFeed.Tick};
+    // NotifyIcon exposes one click target. Space out a batch of posts so a
+    // later item cannot replace the visible excerpt and its destination.
+    readonly Queue<Action> notices=new Queue<Action>();
+    readonly Timer nextNotice=new Timer {Interval=12000};
+    string originalUrl;
+    long retryAt;
     readonly NotifyIcon tray;
     readonly Action open,exit;
     readonly ToolStripItem show,quit;
@@ -41,7 +49,16 @@ internal sealed class WindowsAlerts : IDisposable {
         quit=menu.Items.Add("Quit",null,delegate{exit();});
         tray=new NotifyIcon{Text="Tibo Reset",Icon=icon,ContextMenuStrip=menu};
         tray.DoubleClick+=delegate{open();};
-        tray.BalloonTipClicked+=delegate{open();};
+        tray.BalloonTipClicked+=delegate{
+            if(originalUrl!=null){
+                try{Process.Start(new ProcessStartInfo(originalUrl){UseShellExecute=true});return;}catch{}
+            }
+            open();
+        };
+        nextNotice.Tick+=delegate{
+            if(notices.Count==0)nextNotice.Stop();
+            else notices.Dequeue()();
+        };
         clock.Tick+=delegate{Poll();};
         Update();
         if(Mode!=0)Poll();
@@ -51,6 +68,7 @@ internal sealed class WindowsAlerts : IDisposable {
         quit.Text=state.Zh?"退出并停止检查":"Quit and stop checks";
         tray.Visible=!diagnostic&&Mode!=0;
         clock.Enabled=Mode!=0;
+        if(Mode==0){notices.Clear();nextNotice.Stop();originalUrl=null;}
     }
     void Save(State next){
         Directory.CreateDirectory(directory);
@@ -72,8 +90,14 @@ internal sealed class WindowsAlerts : IDisposable {
         Update();
         if(mode!=0)Poll();
     }
-    void Notify(string title,string text){
-        if(!diagnostic&&!disposed&&Mode!=0)tray.ShowBalloonTip(9000,title,text,ToolTipIcon.Info);
+    void Notify(string title,string text,string url=null){
+        if(diagnostic||disposed||Mode==0)return;
+        Action showNotice=delegate{
+            originalUrl=url;
+            tray.ShowBalloonTip(9000,title,text,ToolTipIcon.Info);
+        };
+        if(nextNotice.Enabled)notices.Enqueue(showNotice);
+        else{showNotice();nextNotice.Start();}
     }
     internal void Test(){
         Notify(state.Zh?"测试提醒":"Test notification",state.Zh?"Tibo Reset 提醒已开启。":"Tibo Reset alerts are on.");
@@ -89,6 +113,14 @@ internal sealed class WindowsAlerts : IDisposable {
                 var observed=DateTimeOffset.FromUnixTimeMilliseconds(alert.Observed).ToLocalTime();
                 Notify(zh?"已观测到 Codex 重置":"Codex reset observed",observed.ToString("yyyy-MM-dd HH:mm zzz")+
                     (zh?" · 各账户到账时间可能不同。":" · Timing can vary by account.")+"\nData: codex-reset.com");
+            }else if(alert.Original!=null){
+                string excerpt=alert.Original;
+                if(excerpt.Length>235){
+                    int n=char.IsHighSurrogate(excerpt[234])?234:235;
+                    excerpt=excerpt.Substring(0,n)+"…";
+                }
+                Notify(zh?"可能与重置有关 · Tibo 原帖":"Possible reset · Tibo on X",excerpt,
+                    "https://x.com/thsottiaux/status/"+alert.Id);
             }else Notify(zh?"Tibo 预告了 Codex 重置":"Tibo announced a Codex reset",
                 (zh?"打开查看最新预告及当地时间。":"Open for the latest details and local timing.")+"\nData: codex-reset.com");
         }
@@ -97,7 +129,7 @@ internal sealed class WindowsAlerts : IDisposable {
     internal static string Download(){
         var req=(HttpWebRequest)WebRequest.Create("https://codex-reset.com/api/feed");
         req.AllowAutoRedirect=false;
-        req.UserAgent="TiboReset/1.1 (+https://github.com/kevinyao0901/tibo-reset-clock)";
+        req.UserAgent="TiboReset/1.2 (+https://github.com/kevinyao0901/tibo-reset-clock)";
         req.Timeout=15000;req.ReadWriteTimeout=15000;
         using(var res=(HttpWebResponse)req.GetResponse()){
             if(res.StatusCode!=HttpStatusCode.OK||res.ContentLength>2000000)throw new IOException();
@@ -115,16 +147,25 @@ internal sealed class WindowsAlerts : IDisposable {
     }
     internal async void Poll(){
         long now=Now();
-        if(!InTray||disposed||busy||Mode==0||now-Math.Max(attempted,state.Last)<300000)return;
+        if(!InTray||disposed||busy||Mode==0||!AlertFeed.Due(now,state.Last,attempted,retryAt))return;
         attempted=now;busy=true;
         try{
             var raw=await Task.Run(()=>Download());
             if(!disposed&&Mode!=0)ProcessFeed(raw);
+        }catch(WebException e){
+            using(var response=e.Response){
+                string wait=response==null?null:response.Headers["Retry-After"];
+                int seconds;DateTimeOffset until;
+                if(int.TryParse(wait,out seconds)&&seconds>0)retryAt=Now()+1000L*seconds;
+                else if(DateTimeOffset.TryParse(wait,CultureInfo.InvariantCulture,DateTimeStyles.AssumeUniversal,out until))
+                    retryAt=until.ToUnixTimeMilliseconds();
+            }
         }catch(Exception){/* Keep the last good snapshot and try again on the next cycle. */}
         finally{busy=false;}
     }
     public void Dispose(){
         disposed=true;
+        nextNotice.Dispose();notices.Clear();
         clock.Dispose();tray.Visible=false;tray.ContextMenuStrip.Dispose();tray.Dispose();
     }
 }

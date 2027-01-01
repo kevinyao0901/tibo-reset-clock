@@ -6,20 +6,26 @@ import java.util.*;
 import java.util.regex.*;
 
 final class AlertFeed {
+    static final int TICK=15000;
+    static boolean due(long now,long last,long attempted,long retryAt){
+        return now>=retryAt&&now-Math.max(last,attempted)>=180000L;
+    }
     static final long HISTORY=48L*60*60*1000;
     static final class Event {
-        final String id;
+        final String id,original;
         final long post,observed;
-        Event(String id,long post,long observed){this.id=id;this.post=post;this.observed=observed;}
-        String key(){return (observed>0?"c":"a")+id;}
+        Event(String id,long post,long observed,String original){
+            this.id=id;this.post=post;this.observed=observed;this.original=original;
+        }
+        String key(){return (observed>0?"c":original!=null?"u":"a")+id;}
     }
-    private final Pattern url,exclude,subject,timing,completed;
+    private final Pattern url,exclude,subject,timing,completed,ignore,hint;
     private static Pattern regex(JSONObject rules,String key)throws JSONException{
         return Pattern.compile(rules.getString(key),Pattern.CASE_INSENSITIVE);
     }
     AlertFeed(String rules)throws JSONException {
         JSONObject r=new JSONObject(rules);
-        url=regex(r,"url");exclude=regex(r,"exclude");subject=regex(r,"subject");
+        ignore=regex(r,"ignore");hint=regex(r,"hint");url=regex(r,"url");exclude=regex(r,"exclude");subject=regex(r,"subject");
         timing=regex(r,"timing");completed=regex(r,"completed");
     }
     private static long time(String value){
@@ -30,10 +36,12 @@ final class AlertFeed {
         Matcher m=url.matcher(row.optString("url"));
         return m.matches()&&m.group(1).equals(row.optString("id"))?m.group(1):null;
     }
-    private boolean matches(String value){
+    private int classify(String value,boolean announced,boolean original){
         String text=value.replaceAll("https?://\\S+","").replaceAll("\\s+"," ");
-        return !exclude.matcher(text).find()&&subject.matcher(text).find()&&timing.matcher(text).find()&&
-            (!completed.matcher(text).find()||text.toLowerCase(Locale.ROOT).contains("tomorrow"));
+        if(ignore.matcher(text).find()||(completed.matcher(text).find()&&
+           !text.toLowerCase(Locale.ROOT).contains("tomorrow")))return 0;
+        if(!exclude.matcher(text).find()&&((announced&&!original)||(subject.matcher(text).find()&&timing.matcher(text).find())))return 1;
+        return original&&!text.trim().isEmpty()&&(announced||hint.matcher(text).find())?2:0;
     }
     List<Event> scan(String raw,long now,long announcements,long confirmations,Set<String> seen)throws JSONException {
         JSONObject f=new JSONObject(raw);
@@ -48,6 +56,7 @@ final class AlertFeed {
             JSONObject t=tweets.optJSONObject(i);String id=id(t);
             if(id!=null)posts.put(id,t.optString("text",""));
         }
+        Set<String> originals=new HashSet<>(posts.keySet());
         for(int i=0;i<events.length();i++){
             JSONObject r=events.optJSONObject(i);String id=id(r);
             if(id==null)continue;
@@ -69,10 +78,13 @@ final class AlertFeed {
                 if(observed<post||observed>at||observed>now||seen.contains("c"+id))continue;
                 seen.add("a"+id);seen.add("c"+id);
                 if(seen.add("t"+observed)&&confirmations>0&&observed>=confirmations&&observed>=now-HISTORY)
-                    out.add(new Event(id,post,observed));
-            }else if(announcements>0&&post>=announcements&&post>=now-HISTORY&&
-                     (announced||matches(posts.get(id)))&&seen.add("a"+id)){
-                out.add(new Event(id,post,0));
+                    out.add(new Event(id,post,observed,null));
+            }else if(announcements>0&&post>=announcements&&post>=now-HISTORY&&!seen.contains("a"+id)){
+                int kind=classify(posts.get(id),announced,originals.contains(id));
+                if(kind>0){
+                    seen.add("a"+id);
+                    out.add(new Event(id,post,0,kind==2?posts.get(id):null));
+                }
             }
         }
         return out;

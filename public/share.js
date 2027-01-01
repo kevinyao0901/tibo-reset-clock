@@ -48,7 +48,7 @@ function play(){
 }
 async function setCut(format,manual=false){
   const wide=format==='wide';
-  const file=wide?'/tibo-reset-wide.mp4?v=3':'/tibo-reset.mp4?v=3';
+  const file=wide?'/tibo-reset-wide.mp4?v=4':'/tibo-reset.mp4?v=4';
   main.classList.toggle('wide',wide);
   download.href=file;
   download.download=wide?'Tibo-Reset-16x9.mp4':'Tibo-Reset-9x16.mp4';

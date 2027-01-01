@@ -1,7 +1,9 @@
 {
   "url": "^https://(?:www\\.)?(?:x|twitter)\\.com/thsottiaux/status/([0-9]{18,19})/?(?:\\?[^#]*)?$",
-  "exclude": "\\b(?:banked|banking|reset cards?|maybe|perhaps|might|could|wish|would|what if|how about|should we|cancel(?:led|ed)?|postponed|unlikely|rumou?r|no reset|not resetting|not going to|no plans|won['’]t|will not|didn['’]t|cannot|can['’]t|not until|not a reset|isn['’]t|wasn['’]t)\\b|\\?",
+  "exclude": "\\b(?:banked|banking|reset cards?|maybe|perhaps|might|could|wish|would|what if|how about|should we|cancel(?:led|ed)?|postponed|unlikely|rumou?r|no reset|not resetting|not going to|no plans|won['’]t|will not|didn['’]t|cannot|can['’]t|not until|not a reset|isn['’]t|wasn['’]t)\\b|\\?|\\b(?:potential(?:ly)?|possibly|probably|tentative(?:ly)?|considering|unsure|hope(?:fully)?|planning to|not sure|uncertain|unconfirmed|speculating|maybe later|may(?!\\s+\\d)|thinking about|if|unless|or\\s+(?:in\\s+)?\\d+[a-z]*|or tomorrow|or today)\\b|\\b\\d+\\s*[-–]\\s*\\d+\\s*(?:hours?|hrs?|h|days?|minutes?)\\b|\\b(?:every|each)\\b|\\b\\d+\\s*(?:days?|d|hours?|hrs?|h)\\s*(?:and\\s+)?\\d+\\s*(?:hours?|hrs?|h|minutes?|min|m)\\b|可能|也许|？",
   "subject": "\\bresets?\\b|重置|\\b(?:will|should) be propagated by\\b",
-  "timing": "\\b(?:tomorrow|today|tonight|sunday|monday|tuesday|wednesday|thursday|friday|saturday|noon|midnight|[0-9]{1,2}(?::[0-9]{2})?\\s*(?:am|pm)?\\s*(?:pt|pst|pdt|utc|gmt)|will (?:be )?reset|reset (?:is )?coming)\\b|今天|明天",
-  "completed": "\\b(?:done|landed|completed|already|has been reset)\\b"
+  "timing": "\\b(?:tomorrow|today|tonight|sunday|monday|tuesday|wednesday|thursday|friday|saturday|noon|midnight|[0-9]{1,2}(?::[0-9]{2})?\\s*(?:am|pm)?\\s*(?:pt|pst|pdt|utc|gmt)|will (?:be )?reset|reset (?:is )?coming)\\b|今天|明天|\\b(?:(?:in|within|over)\\s+(?:the\\s+next\\s+)?(?:about\\s+|roughly\\s+|around\\s+|approximately\\s+|~\\s*)?(\\d{1,4}(?:\\.\\d+)?)\\s*(minutes?|mins?|m|hours?|hrs?|h|days?|d)\\b|(\\d{1,4}(?:\\.\\d+)?)\\s*(minutes?|mins?|m|hours?|hrs?|h|days?|d)\\s+(?:from now|later)\\b)",
+  "completed": "\\b(?:done|landed|completed|already|has been reset)\\b",
+  "ignore": "\\b(?:banked|banking|reset cards?|no reset|not resetting|not going to|no plans|won['’]t|will not|didn['’]t|cannot|can['’]t|not a reset|cancelled|canceled|password|factory reset|reset button|reset link)\\b",
+  "hint": "\\b(?:resets?|resetting|refills?|replenish(?:ed|ing)?|refresh(?:ing)? (?:your )?(?:rate )?(?:limits?|quota))\\b|重置|\\b(?:codex|usage|rate)\\s+(?:limits?|quotas?)\\b|额度"
 }

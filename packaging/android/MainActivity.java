@@ -42,7 +42,7 @@ public final class MainActivity extends Activity {
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
-        s.setUserAgentString(s.getUserAgentString()+" TiboReset/1.1 (+https://github.com/kevinyao0901/tibo-reset-clock)");
+        s.setUserAgentString(s.getUserAgentString()+" TiboReset/1.2 (+https://github.com/kevinyao0901/tibo-reset-clock)");
         web.setWebViewClient(new WebViewClient(){
             @Override public boolean shouldOverrideUrlLoading(WebView view,WebResourceRequest request){
                 Uri u=request.getUrl();
@@ -86,10 +86,15 @@ public final class MainActivity extends Activity {
         if("blocked".equals(result))ResetJob.store(this).edit().putBoolean("denied",true).apply();
         if("saved".equals(result)||ResetJob.allowed(this))ResetJob.store(this).edit().remove("denied").apply();
         if((flags!=0||ResetJob.store(this).getBoolean("denied",false))&&!ResetJob.allowed(this))result="blocked";
+        if(flags!=0&&"state".equals(result)&&ResetWatch.current==null&&ResetWatch.failed)result="fallback";
         web.evaluateJavascript("window.tiboAlertState?.("+flags+","+last+",'"+result+"')",null);
     }
     private void configureAlerts(int flags){
-        try{alertState(ResetJob.configure(this,flags)?"saved":"blocked");}
+        try{
+            if(!ResetJob.configure(this,flags)){alertState("blocked");return;}
+            ResetWatch.update(this);
+            alertState("saved");
+        }
         catch(Exception e){alertState("failed");}
     }
     public final class Alerts {
@@ -132,10 +137,15 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onResume(){
         super.onResume();
+        ResetWatch.visible=true;
         if(ResetJob.mode(this)!=0){
-            try{ResetJob.schedule(this);}catch(Exception ignored){}
+            try{ResetJob.schedule(this);ResetWatch.update(this);}catch(Exception ignored){}
         }
         alertState("state");
+    }
+    @Override protected void onPause(){
+        ResetWatch.visible=false;
+        super.onPause();
     }
     @Override protected void onNewIntent(Intent intent){
         super.onNewIntent(intent);

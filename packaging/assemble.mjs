@@ -49,7 +49,7 @@ function build(){
   const java=join(process.env.JAVA_HOME,'bin');
   const tools=process.env.ANDROID_BUILD_TOOLS,platform=process.env.ANDROID_JAR;
   const run=(bin,args,cwd=scratch)=>execFileSync(bin,args,{cwd,windowsHide:true,stdio:'inherit'});
-  const apk='Tibo-Reset-1.1.0-Android.apk',zip='Tibo-Reset-1.1.0-Windows-x64.zip';
+  const apk='Tibo-Reset-1.2.0-Android.apk',zip='Tibo-Reset-1.2.0-Windows-x64.zip';
   bundle(web);
   console.log('Work directory',scratch);
   const icon=read(join(web,'icon-192.png'));
@@ -78,7 +78,7 @@ function build(){
   const aapt2=join(tools,'aapt2.exe');
   run(aapt2,['compile','--dir','res','-o','res.zip']);
   run(aapt2,['link','-o','unsigned.apk','-I',platform,'--manifest',join(android,'AndroidManifest.xml'),'res.zip']);
-  run(join(java,'javac.exe'),['-encoding','UTF-8','-source','8','-target','8','-bootclasspath',join(tools,'core-lambda-stubs.jar')+';'+platform,'-d',classes,...['MainActivity.java','AlertFeed.java','ResetJob.java'].map(file=>join(android,file))]);
+  run(join(java,'javac.exe'),['-encoding','UTF-8','-source','8','-target','8','-bootclasspath',join(tools,'core-lambda-stubs.jar')+';'+platform,'-d',classes,...['MainActivity.java','AlertFeed.java','ResetJob.java','ResetWatch.java'].map(file=>join(android,file))]);
   const classFiles=readdirSync(classes,{recursive:true}).filter(n=>n.endsWith('.class')).map(n=>join(classes,n));
   run(join(java,'java.exe'),['-cp',join(tools,'lib','d8.jar'),'com.android.tools.r8.D8','--release','--lib',platform,'--min-api','28','--output',dex,...classFiles]);
   copy(join(dex,'classes.dex'),join(scratch,'classes.dex'));

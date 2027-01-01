@@ -130,7 +130,7 @@ internal sealed class TiboReset : Form {
             app.Settings.AreHostObjectsAllowed=false;
             app.Settings.IsStatusBarEnabled=false;
             app.Settings.IsWebMessageEnabled=true;
-            app.Settings.UserAgent+=" TiboReset/1.1 (+https://github.com/kevinyao0901/tibo-reset-clock)";
+            app.Settings.UserAgent+=" TiboReset/1.2 (+https://github.com/kevinyao0901/tibo-reset-clock)";
             app.PermissionRequested+=(s,p)=>{p.State=CoreWebView2PermissionState.Deny;};
             app.NewWindowRequested+=(s,n)=>{n.Handled=true;if(n.IsUserInitiated)OpenLink(n.Uri);};
             app.NavigationStarting+=(s,n)=>{

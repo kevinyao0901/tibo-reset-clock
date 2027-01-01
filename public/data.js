@@ -2,7 +2,7 @@ import { fetchMirror } from './lib/mirror.mjs';
 
 export const onDevice=typeof document!=='undefined'&&document.documentElement.dataset.runtime==='local';
 const key='tibo:mirror:v4', delayKey='tibo:poll-after', manualKey='tibo-manual';
-const PERIOD=5*60000;
+const PERIOD=(onDevice?3:5)*60000;
 export function read(name, fallback){
   try { return JSON.parse(localStorage.getItem(name))??fallback } catch {return fallback}
 }
