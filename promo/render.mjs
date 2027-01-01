@@ -1,6 +1,5 @@
 // Run in promo/ with the dependencies from package.json and Microsoft YaHei.
 import {createCanvas,loadImage,Path2D,GlobalFonts,Image} from '@napi-rs/canvas';
-import qrCode from 'qrcode-generator';
 import {archive,dataset} from '../scripts/dataset.mjs';
 import {historyEntries,historyGrid} from '../public/history.js';
 import {postcardData,paint} from '../public/postcard.js';
@@ -36,11 +35,6 @@ const cities=['旧金山','北京','东京'].map(n=>places.find(p=>p.name===n));
 let earth;
 await new Promise(done=>{earth=planet(shape,done)});
 const [icon,tips]=await Promise.all([loadImage(art+'icon-192.png'),loadImage(art+'tibo.png')]);
-const showQR='https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/share.html';
-const code=qrCode(0,'Q');code.addData(showQR);code.make();
-const n=code.getModuleCount(),qr=createCanvas(8*(n+8),8*(n+8)),ink=qr.getContext('2d');
-ink.fillStyle='#fff';ink.fillRect(0,0,qr.width,qr.height);ink.fillStyle='#04102a';
-for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(code.isDark(y,x))ink.fillRect((4+x)*8,(4+y)*8,8,8);
 const measured=Date.parse(reset.verifiedAt),tokyo=cities[2],card=createCanvas(1080,1350);
 const month=day=>Number(day.slice(5,7))+'月'+Number(day.slice(8))+'日';
 paint(card,postcardData(reset,tokyo,measured+1),tokyo,month,earth);
@@ -367,28 +361,46 @@ function alertPreview(u){
     txt('Check intervals  ·  Delivery may vary',360,1045,21,dim,490);
   });
 }
-function end(t,u){
-  globe(t,360,1504+110*(1-ease(u/1.3)),479,100+u*16);
-  g.drawImage(icon,306,101,108,108);
-  txt('Tibo Reset',360,286,75,white,770);
-  txt('Catch the next Codex reset.',360,369,37,cyan,620);
-  box(202,432,316,316,21,white);
-  g.save();g.imageSmoothingEnabled=false;
-  g.drawImage(qr,210,440,300,300);g.restore();
-  txt('Scan to get the app',360,804,32,white,640);
-  box(99,857,522,65,32,'#091931ee','#436bb4');
-  txt('Android    /    Windows    /    Web',360,889,25,white,610);
-  txt('English    ·    简体中文',360,972,23,white,560);
+// Animate the clock from icon.svg above a slowly turning horizon.
+function signature(u,x,y,size){
+  const p=ease((u+.02)/.93),r=size*(.82+.18*p)/2;
+  glow(x,y,r*2.28,'#275aff74');
+  g.save();g.translate(x,y);g.scale(r/256,r/256);g.translate(-256,-256);
+  g.lineCap='round';g.lineJoin='round';
+  const grad=g.createLinearGradient(122,132,349,431);
+  grad.addColorStop(0,'#65dcff');grad.addColorStop(.46,'#349aff');grad.addColorStop(1,'#3159ff');
+  g.save();g.translate(256,256);g.rotate((1-p)*tau*.75);g.translate(-256,-256);
+  g.strokeStyle=grad;g.lineWidth=50;
+  g.stroke(new Path2D('M125 362A168.5 168.5 0 1 0 116 162'));
+  g.fillStyle=grad;g.fill(new Path2D('M84 149Q83 139 95 143L186 173Q199 178 188 187L102 252Q91 261 90 247Z'));
+  g.restore();
+  g.translate(256,256);g.rotate((p-1)*tau);
+  g.lineWidth=42;g.strokeStyle=white;g.stroke(new Path2D('M0 -101V0L68 43'));g.restore();
 }
-const subs=[
- [[0,'还在刷 X，等 Codex 重置呀？']],
- [[0,'美西傍晚六点'],[1.5,'在东京就是第二天上午十一点！']],
- [[0,'加入日历，提前十分钟提醒你。']],
- [[0,'点开历史记录，回放那一刻'],[2.30,'再发张明信片吧！']],
- [[0,'下周有戏吗？'],[1.28,'看看预测，再查查以前猜得准不准。']],
- [[0,'有新预告，或是重置完成'],[2.73,'都会提醒你。']],
- [[0,'扫码体验 Tibo Reset']]
-];
+function end(t,u){
+  const x=wide?640:360,width=wide?1280:720,h=wide?720:1280;
+  const horizon=(wide?540:831)+(1-ease(u/1.6))*99;
+  const r=wide?955:512;
+  globe(t,x,horizon+r,r,90+u*10);
+  const shade=g.createLinearGradient(0,horizon,0,h);
+  shade.addColorStop(0,'#030a1a00');shade.addColorStop(1,'#020713c9');
+  g.fillStyle=shade;g.fillRect(0,horizon,width,h-horizon);
+  const flare=.5+.5*smooth(u/.98);
+  g.save();g.globalCompositeOperation='lighter';g.globalAlpha=flare;
+  glow(x,horizon,114,'#1b7defaa');glow(x,horizon,30,'#a2f7ffff');
+  g.translate(x,horizon);g.scale(1,.018);glow(0,0,347,'#82d8ffea');g.restore();
+  signature(u,x,wide?123:242,wide?150:215);
+  appear(u,-.06,()=>txt('Tibo Reset',x,wide?254:414,wide?96:91,white,790),20);
+  appear(u,.11,()=>txt('Catch the next Codex reset.',x,wide?340:523,wide?39:38,cyan,625),16);
+  appear(u,.28,()=>{
+    const y=wide?429:666;
+    line(x-100,y-43,x+100,y-43,'#466ea1',1);
+    txt('Android     /     Windows     /     Web',x,y,wide?23:27,white,560);
+    txt('English    ·    简体中文',x,y+(wide?42:56),wide?19:23,dim,530);
+  },14);
+}
+const subtitles=JSON.parse(readFileSync('narration.json','utf8'));
+const captionAt=t=>subtitles.find(([from,to])=>from<=t&&t<to)[2];
 // The two edits share the timeline, voice, controls and data. Widescreen uses a
 // 1280 × 720 stage with individual panels laid out at their own focal points.
 function place(x,y,s,ox,oy,draw){
@@ -483,20 +495,6 @@ function wideAlerts(u){
   appear(u,0,()=>label('BACKGROUND NOTIFICATIONS',673,160,17,sky));
   place(939,391,.862,360,845,()=>alertPreview(u));
 }
-function wideEnd(t,u){
-  globe(t,620,1485+110*(1-ease(u/1.5)),939,100+u*16);
-  const shade=g.createLinearGradient(0,486,0,720);
-  shade.addColorStop(0,'#030a1a00');shade.addColorStop(1,'#020713b0');
-  g.fillStyle=shade;g.fillRect(0,486,1280,234);
-  g.drawImage(icon,108,150,79,79);
-  txt('Tibo Reset',104,303,93,white,795,left);
-  txt('Catch the next Codex reset.',109,391,38,cyan,650,left);
-  label('Android    /    Windows    /    Web',111,465,26,white);
-  label('English   ·   简体中文',111,511,21,dim);
-  box(789,134,344,344,22,white);
-  g.save();g.imageSmoothingEnabled=false;g.drawImage(qr,801,146,320,320);g.restore();
-  txt('Scan to get the app',961,521,28,white,650);
-}
 function widescreen(t,poster=false){
   g.resetTransform();g.scale(1.5,1.5);
   g.lineCap='round';g.globalAlpha=1;
@@ -508,10 +506,10 @@ function widescreen(t,poster=false){
   if(i===3)wideReplay(u);
   if(i===4)wideOdds(u);
   if(i===5)wideAlerts(u);
-  if(i===6)wideEnd(t,u);
+  if(i===6)end(t,u);
   if(i<6)wideBadge(t,i);
   if(!poster){
-    const caption=subs[i].filter(([at])=>at<=u).at(-1)[1];
+    const caption=captionAt(t);
     g.font='600 27px "Inter","Microsoft YaHei"';
     const w=g.measureText(caption).width+44;
     box(640-w/2,616,w,53,22,'#030919ee','#294264');
@@ -540,7 +538,7 @@ function reel(t){
   if(i===5)alerts(u);
   if(i===6)end(t,u);
   if(i<6)badge(t,i);
-  const caption=subs[i].filter(([at])=>at<=u).at(-1)[1];
+  const caption=captionAt(t);
   g.font='600 30px "Inter","Microsoft YaHei"';
   const width=Math.min(670,g.measureText(caption).width+45);
   box(360-width/2,1092,width,66,28,'#040b19ee','#34557d');
@@ -572,12 +570,12 @@ if(process.argv.includes('--proof')){
   });
   writeFileSync(wide?'.tmp/proof-wide.jpg':'proof.jpg',strip.toBuffer('image/jpeg',94));
 }else{
-  const mix=process.env.TIBO_MIX||'.tmp/mix.wav';
+  const mix=process.env.TIBO_MIX||'.tmp/instrumental.wav';
   if(!existsSync(mix))throw Error('Set TIBO_MIX to the 28-second audio mix. See README.md.');
   const p=spawn(ffmpeg.path,['-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgba','-s',W+'x'+H,'-r','30','-i','pipe:0',
     '-i',mix,'-map','0:v','-map','1:a','-c:a','aac','-b:a','192k','-ar','48000','-vcodec','libx264','-threads','5','-preset','veryfast',
     '-crf','19','-pix_fmt','yuv420p','-t','28','-metadata','title=Stop Refreshing X. Catch the Next Codex Reset.',
-    '-metadata:s:a:0','language=zho','-movflags','+faststart',art+'tibo-reset'+suffix+'.mp4'],{stdio:['pipe','ignore','inherit'],windowsHide:true});
+    '-metadata:s:a:0','language=zxx','-movflags','+faststart',art+'tibo-reset'+suffix+'.mp4'],{stdio:['pipe','ignore','inherit'],windowsHide:true});
   const finished=once(p,'exit');
   for(let f=0;f<840;f++){
     reel(f/30);

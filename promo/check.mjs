@@ -6,11 +6,13 @@ import ffmpeg from '@ffmpeg-installer/ffmpeg';
 import ffprobe from '@ffprobe-installer/ffprobe';
 import jsQR from 'jsqr';
 process.chdir(fileURLToPath(new URL('.',import.meta.url)));
-const page=readFileSync('../public/share.html','utf8');
+for(const text of ['narration.json','../public/tibo-reset.en.vtt','render.mjs']){
+  assert.doesNotMatch(readFileSync(text,'utf8'),/扫码|二维码|scan to|qrcode-generator/i);
+}
 for(const wide of [true,false]){
   const [width,height]=wide?[1920,1080]:[1080,1920];
   const file='../public/tibo-reset'+(wide?'-wide':'')+'.mp4';
-  const crop=wide?'scale=960:540,crop=300:300:570:80':'scale=540:960,crop=300:300:120:290';
+  const crop='scale='+width/2+':'+height/2;
   const streams=JSON.parse(execFileSync(ffprobe.path,['-v','error','-show_streams','-of','json',file],{windowsHide:true})).streams;
   const [v,a]=streams;
   assert.deepEqual([v.width,v.height,v.codec_name,v.pix_fmt,v.nb_frames],[width,height,'h264','yuv420p','840']);
@@ -20,10 +22,9 @@ for(const wide of [true,false]){
   console.log('Full decode OK · 28 s · '+width+' × '+height+' · 840 frames · H.264 / AAC');
 
   for(const sec of [24.4,25.8,27.8]){
-    const bytes=execFileSync(ffmpeg.path,['-loglevel','error','-ss',String(sec),'-i',file,'-frames:v','1','-vf',crop,'-pix_fmt','rgba','-f','rawvideo','pipe:1'],{windowsHide:true});
-    const code=jsQR(new Uint8ClampedArray(bytes),300,300);
-    assert.equal(code?.data,'https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/share.html');
-    assert(page.includes('rel="canonical" href="'+code.data+'"'));
+    const bytes=execFileSync(ffmpeg.path,['-loglevel','error','-ss',String(sec),'-i',file,'-frames:v','1','-vf',crop,'-pix_fmt','rgba','-f','rawvideo','pipe:1'],{windowsHide:true,maxBuffer:2200000});
+    const code=jsQR(new Uint8ClampedArray(bytes),width/2,height/2);
+    assert.equal(code,null,'Unexpected code at '+sec+'s');
   }
-  console.log('The QR code resolves to the public share page in all three half-size samples.');
+  console.log('No QR detected in the closing shots.');
 }

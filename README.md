@@ -20,7 +20,7 @@ In the apps, select **Posts → Latest on X**. Your device fetches @thsottiaux�
 
 手机扫描 [二维码](mobile-qr.png) 或使用首页的「手机使用」菜单。Safari 通过分享菜单添加到主屏幕，Android 在浏览器菜单中安装或添加到主屏幕。
 
-English is the default language. Use **中文** or **English** in the header to switch languages. The dashboard and video page share the preference. [Stop Refreshing X. Catch the Next Codex Reset.](https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/share.html) is a 28-second vertical tour with Mandarin narration, Chinese subtitles and optional English captions.
+English is the default language. Use **中文** or **English** in the header to switch languages. The dashboard and video page share the preference. [Stop Refreshing X. Catch the Next Codex Reset.](https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/share.html) is a 28-second tour with an instrumental soundtrack, Chinese subtitles and optional English captions. Choose landscape or portrait in the player.
 
 网页默认英文。点击顶部的「中文」或「English」即可切换，当前浏览器会记住语言与所选城市。
 
@@ -96,9 +96,9 @@ node server.mjs
 
 ### [别再刷 X 了！Codex 重置，让它提醒你](https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/share.html?lang=zh)
 
-[横屏版](https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/share.html?lang=zh&format=wide) 和 [竖屏版](https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/share.html?lang=zh&format=tall) 各有独立构图，均为 28 秒、30 fps。横屏文件为 public/tibo-reset-wide.mp4（1920 × 1080），竖屏为 public/tibo-reset.mp4（1080 × 1920）。在分享页切换画幅可保留播放进度，下载跟随所选版本。采用原创 AI 普通话配音和配乐，提供中文字幕和可选英文字幕。影片使用 2026 年 12 月 30 日的历史观测记录和一份标明示例的旧预测。画面是功能演示，预告和实际观测时间可能不同。片尾二维码可打开分享和下载页面。地球影像由 NASA Earth Observatory 提供，见 [GEO.md](GEO.md)。
+[横屏版](https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/share.html?lang=zh&format=wide) 和 [竖屏版](https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/share.html?lang=zh&format=tall) 各有独立构图，均为 28 秒、30 fps。横屏文件为 public/tibo-reset-wide.mp4（1920 × 1080），竖屏为 public/tibo-reset.mp4（1080 × 1920）。在分享页切换画幅可保留播放进度，下载跟随所选版本。采用原创 AI 纯音乐配乐，提供中文字幕和可选英文字幕。影片使用 2026 年 12 月 30 日的历史观测记录和一份标明示例的旧预测。画面是功能演示，预告和实际观测时间可能不同。片尾以动态时钟标志和地球画面收尾。地球影像由 NASA Earth Observatory 提供，见 [GEO.md](GEO.md)。
 
-在安装了 Microsoft YaHei 字体的 Windows 开发环境中，执行下列命令可校验公开成片或重新渲染。重新渲染需自备与 promo/narration.json 匹配的 28 秒混音，原始录音与声音模型文件未公开。
+在安装了 Microsoft YaHei 字体的 Windows 开发环境中，执行下列命令可校验公开成片或重新渲染。promo/narration.json 保存片中中文字幕与时间轴。重新渲染需自备 28 秒配乐，或直接使用成片中的音轨。
 
 ```powershell
 Set-Location promo
@@ -106,8 +106,8 @@ npm install --ignore-scripts
 node check.mjs
 node render.mjs --wide --proof
 node render.mjs --proof
-# To render with your own mix
-$env:TIBO_MIX = 'C:\Audio\mix.wav'
+# To render with your own instrumental soundtrack
+node mix.mjs 'C:\Audio\instrumental.wav'
 node render.mjs --wide
 node render.mjs
 ```

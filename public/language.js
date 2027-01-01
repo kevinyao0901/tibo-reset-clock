@@ -126,7 +126,7 @@ const labels={
   "Stop Refreshing X. Catch the Next Codex Reset.": "别再刷 X 了！Codex 重置，让它提醒你",
   "Stop refreshing X.": "别再刷 X 了！",
   "Catch the next Codex reset.": "Codex 重置，让它提醒你",
-  "Tibo Reset demo with Mandarin narration and Chinese captions": "Tibo Reset 介绍短片，普通话配音、中文字幕",
+  "Tibo Reset demo with instrumental music and Chinese captions": "Tibo Reset 介绍短片，纯音乐、中文字幕",
   "See when Tibo’s Codex resets land in your city. Replay past resets, check next week’s odds and get alerts on Android or Windows.": "看看 Tibo 预告的 Codex 重置在你这里是几点。回放历史、查看下周预测，还能用安卓和 Windows 应用接收后台提醒。",
   "Loading video…": "视频加载中…",
   "Video format": "视频画幅",
@@ -138,7 +138,7 @@ const labels={
   "Forecast": "预测",
   "Alerts": "提醒",
   "Setup guide ↗": "安装说明 ↗",
-  "AI narration and music": "AI 配音与配乐",
+  "AI-generated music": "AI 配乐",
   "Watch the video": "打开短片",
   "Global reset clock": "全球重置时钟",
   "Next reset.": "下一次重置，",
@@ -148,7 +148,7 @@ const labels={
   "Copy link": "复制链接",
   "Press and hold to copy the video page URL": "长按复制短片页面链接",
   "Download video": "下载短片",
-  "28s · Mandarin · 1080p": "28 秒 · 普通话 · 1080p",
+  "28s · Chinese captions · 1080p": "28 秒 · 中文字幕 · 1080p",
   "Independent, unofficial project": "独立制作 · 非官方项目"
 };
 function localize(parent){
