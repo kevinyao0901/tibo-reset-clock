@@ -8,7 +8,7 @@ const dir=path.resolve(fileURLToPath(new URL('./site/dist/',import.meta.url)));
 const port=Number(process.env.PORT||4173);
 const mime={'.mp4':'video/mp4','.jpg':'image/jpeg','.css':'text/css','.js':'text/javascript','.mjs':'text/javascript','.html':'text/html',
   '.woff2':'font/woff2','.svg':'image/svg+xml','.png':'image/png','.json':'application/json',
-  '.webmanifest':'application/manifest+json','.txt':'text/plain'};
+  '.vtt':'text/vtt; charset=utf-8','.webmanifest':'application/manifest+json','.txt':'text/plain'};
 http.createServer(async(req,res)=>{
   if(!['GET','HEAD'].includes(req.method)){res.writeHead(405);res.end();return}
   try{

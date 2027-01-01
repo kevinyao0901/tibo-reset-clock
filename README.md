@@ -14,13 +14,13 @@ In the apps, select **Posts → Latest on X**. Your device fetches @thsottiaux�
 
 在 3D 地球上选择城市，查看 @thsottiaux 公告中的 Codex 重置时间，追踪镜像观测并导出手机日历。独立项目，与 OpenAI 无隶属关系。
 
-[打开网页版](https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/) · [重置历史和概率](https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/#history) · [16 秒竖屏介绍](https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/share.html) · [下载 MP4](https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/tibo-reset.mp4)
+[打开网页版](https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/) · [重置历史和概率](https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/#history) · [28 秒中文宣传片](https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/share.html) · [下载 MP4](https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/tibo-reset.mp4)
 
 <a href="https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/share.html"><img src="public/tibo-cover.jpg" alt="下一次 Codex 重置，你这里是几点？" width="285"></a>
 
 手机扫描 [二维码](mobile-qr.png) 或使用首页的「手机使用」菜单。Safari 通过分享菜单添加到主屏幕，Android 在浏览器菜单中安装或添加到主屏幕。
 
-English is the default language. Use **中文** or **English** in the header to switch languages. The dashboard and video page share the preference. The original promo video has Chinese captions.
+English is the default language. Use **中文** or **English** in the header to switch languages. The dashboard and video page share the preference. [Stop Refreshing X. Catch the Next Codex Reset.](https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/share.html) is a 28-second vertical tour with Mandarin narration, Chinese subtitles and optional English captions.
 
 网页默认英文。点击顶部的「中文」或「English」即可切换，当前浏览器会记住语言与所选城市。
 
@@ -94,10 +94,18 @@ node server.mjs
 
 ## 宣传短片
 
-短片文件在 public/tibo-reset.mp4，1080 × 1920，30 fps，16 秒，静音中文字幕。以 2026 年 12 月 30 日的公开记录演示功能。地球影像由 NASA Earth Observatory 提供，见 [GEO.md](GEO.md)。可在安装了 Microsoft YaHei 字体的 Windows 开发环境中用以下命令重新渲染。
+### [别再刷 X 了！Codex 重置，让它提醒你](https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/share.html?lang=zh)
+
+短片文件在 public/tibo-reset.mp4，1080 × 1920，30 fps，28 秒。采用原创 AI 普通话配音和配乐，提供中文字幕和可选英文字幕。影片使用 2026 年 12 月 30 日的历史观测记录和一份标明示例的旧预测。画面是功能演示，预告和实际观测时间可能不同。片尾二维码可打开分享和下载页面。地球影像由 NASA Earth Observatory 提供，见 [GEO.md](GEO.md)。
+
+在安装了 Microsoft YaHei 字体的 Windows 开发环境中，执行下列命令可校验公开成片或重新渲染。重新渲染需自备与 promo/narration.json 匹配的 28 秒混音，原始录音与声音模型文件未公开。
 
 ```powershell
 Set-Location promo
 npm install --ignore-scripts
+node check.mjs
+node render.mjs --proof
+# To render with your own mix
+$env:TIBO_MIX = 'C:\Audio\mix.wav'
 node render.mjs
 ```

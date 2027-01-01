@@ -18,7 +18,7 @@ export function postcardData(event,city,now=Date.now()){
 
 // A single, fixed observation drives both the globe lighting and both clocks.
 // The globe shares its existing texture cache with this one-off render.
-function paint(canvas,model,city,dateString,earth){
+export function paint(canvas,model,city,dateString,earth){
   const {instant,here,reference,referenceZone,sunlit}=model;
   const g=canvas.getContext('2d'),white='#f4f9ff',mint='#71ffdd',blue='#a2ccff';
   function label(text,y,size,weight=550,color=white,x=540,align='center',width=952){

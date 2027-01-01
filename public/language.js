@@ -123,7 +123,18 @@ const labels={
   "Watch how to explore Codex reset times around the world.": "看一段短片，了解如何在世界地图上查看 Codex 重置时间。",
   "Tibo Reset video cover": "Tibo Reset 全球重置时钟短片封面",
   "GitHub": "GitHub 源码",
-  "Silent demo with Chinese captions": "Tibo Reset 全球重置时钟介绍短片，静音字幕版",
+  "Stop Refreshing X. Catch the Next Codex Reset.": "别再刷 X 了！Codex 重置，让它提醒你",
+  "Stop refreshing X.": "别再刷 X 了！",
+  "Catch the next Codex reset.": "Codex 重置，让它提醒你",
+  "Tibo Reset demo with Mandarin narration and Chinese captions": "Tibo Reset 介绍短片，普通话配音、中文字幕",
+  "See when Tibo’s Codex resets land in your city. Replay past resets, check next week’s odds and get alerts on Android or Windows.": "看看 Tibo 预告的 Codex 重置在你这里是几点。回放历史、查看下周预测，还能用安卓和 Windows 应用接收后台提醒。",
+  "Jump to a scene": "跳转到片段",
+  "World clock": "世界时钟",
+  "Replay": "回放",
+  "Forecast": "预测",
+  "Alerts": "提醒",
+  "Setup guide ↗": "安装说明 ↗",
+  "AI narration and music": "AI 配音与配乐",
   "Watch the video": "打开短片",
   "Global reset clock": "全球重置时钟",
   "Next reset.": "下一次重置，",
@@ -133,7 +144,7 @@ const labels={
   "Copy link": "复制链接",
   "Press and hold to copy the video page URL": "长按复制短片页面链接",
   "Download video": "下载短片",
-  "MP4 · Silent · Chinese captions": "MP4 · 静音字幕版",
+  "28s · Mandarin · 1080p": "28 秒 · 普通话 · 1080p",
   "Independent, unofficial project": "独立制作 · 非官方项目"
 };
 function localize(parent){

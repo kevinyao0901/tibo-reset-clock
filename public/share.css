@@ -50,3 +50,17 @@ input{width:100%;background:#111c2d;color:white;border:1px solid var(--line);bor
   .player{width:min(100%,calc((100svh - 24px)*.5625))}
   main{padding:12px 0;gap:12px}
 }
+h1{font-size:clamp(2.35rem,4.6vw,4rem);line-height:1.08;letter-spacing:-.054em;text-wrap:balance}
+h1 span{color:#8dcfff}
+html:lang(zh) h1{line-height:1.27;letter-spacing:-.035em}
+.shots,.apps{display:flex;flex-wrap:wrap;align-items:center;gap:6px 9px}
+.shots{margin-top:20px}
+.shots button{font-size:.82rem;min-height:36px;padding:5px 10px;border-radius:999px;flex:0 auto;color:#b9d1ee}
+.shots button[aria-current]{background:#123744;color:#75f9d7;border-color:#286c70}
+.actions{margin:20px 0 8px}
+.apps{border-top:1px solid #21324b;padding-top:10px;margin:14px 0 0;gap:4px 20px}
+.apps a{font-size:.86rem;line-height:2.4;color:var(--blue)}
+.apps a:hover{color:#fff}
+.download{flex-wrap:wrap}
+video::cue{color:#fff;background:#060a12ee;font-size:82%}
+@media(max-width:760px){footer{gap:7px 14px}h1{font-size:clamp(2rem,9vw,2.85rem)}.shots button{min-height:40px}.apps a{line-height:2.75}}
