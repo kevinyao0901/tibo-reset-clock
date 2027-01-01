@@ -1,4 +1,5 @@
 const paths = {
+  share:'<path d="M12 15V3m-5 5 5-5 5 5M5 12H3v9h18v-9h-2"/>',
   chain:'<path d="M10 13a5 5 0 0 0 7.4.5l3-3a5 5 0 0 0-7.1-7.1l-1.7 1.7m2.4 5.9a5 5 0 0 0-7.4-.5l-3 3a5 5 0 0 0 7.1 7.1l1.7-1.7"/>',
   tiles:'<path d="M3 3h7v7H3zM3 14h7v7H3zM14 14h7v7h-7z"/><path d="M14 3h7v7h-7z" fill="currentColor"/>',
   pulse:'<path d="M2 12h5l3.5-9 4 18 3-9H22"/>',

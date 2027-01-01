@@ -78,7 +78,9 @@ export function mountGlobe(land,cities,selectCity,current,expand,event){
     wake();
   };
   motionSwitch();
-  const drawPlanet=planet(land,()=>{ready=true;start=performance.now();wake()});
+  let finishArt;
+  const art=new Promise(resolve=>{finishArt=resolve});
+  const drawPlanet=planet(land,()=>{ready=true;finishArt(drawPlanet);start=performance.now();wake()});
   function center(c){
     return {lon:(c.lon??105)-(c.lon==null?0:17),lat:clamp((c.lat??32)*.52,-38,38)};
   }
@@ -431,6 +433,7 @@ export function mountGlobe(land,cities,selectCity,current,expand,event){
   size();scale(1);
   $('#tour').disabled=!stops.length;
   return {
+    art,
     schedule(next){
       event=next;tip.hidden=true;clearLabels();updateClock();wake();
     },

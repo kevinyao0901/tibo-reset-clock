@@ -1,0 +1,22 @@
+.postcard{display:grid;justify-items:center;gap:14px}
+.postcard img{display:block;width:min(100%,40dvh,362px);height:auto;aspect-ratio:4/5;border-radius:16px;box-shadow:0 0 0 1px #3d6794,0 10px 36px #050c1d99}
+.postcardTools{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;width:100%}
+.postcardTools>*{display:flex;gap:6px;align-items:center;justify-content:center;line-height:1.2;min-height:44px;border-radius:12px;padding:9px 12px;font-weight:540;font-size:.88rem;flex:1 1 auto}
+.cardSave,.cardSend{background:#2868ef}
+.cardSave:hover,.cardSend:hover{background:#427ef7}
+.cardSend+.cardSave,.cardLink{background:#182c4a;color:#cde6ff}
+.cardLink:hover,.cardSend+.cardSave:hover{background:#244368}
+.postcard input{width:100%;min-width:0}
+.postcardNote{text-align:center;color:#a7bbd5;font-size:.8rem;max-width:38ch}
+#rewind #copyReplay{color:#9dd9ff}
+@media(max-width:440px){
+  .postcard{gap:12px}
+  .postcardTools{gap:6px}
+  .postcardTools>*{font-size:.81rem;padding:7px 9px}
+  .cardSend~.cardLink{flex-basis:100%}
+}
+@media(max-width:350px){.postcardTools>*{padding:7px;font-size:.77rem}}
+@media(prefers-reduced-motion:no-preference){
+  .postcard img{animation:develop .38s cubic-bezier(.2,.7,.2,1)}
+  @keyframes develop{from{transform:translateY(6px) scale(.97);opacity:.1}}
+}

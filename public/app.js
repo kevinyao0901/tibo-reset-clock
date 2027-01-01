@@ -1,8 +1,9 @@
+import {showPostcard,postcardData} from './postcard.js';
 import {pacificBounds,localSpan,dateExplorer} from './date-window.js';
 import {en,t,cityName} from './language.js';
 import { $, icon, node, pad, dayKey, parts, hm, offsetLabel, toInstant } from './ui.js';
 import { upcoming,resetText,awaiting,mapTitle,recordedResets,replayId } from './reset.js';
-import { mountInsights } from './insights.js?v=12';
+import { mountInsights } from './insights.js?v=14';
 import { mountMap } from './map.js';
 import { monitor, read, save, manual, updateManual } from './data.js';
 
@@ -288,7 +289,10 @@ function details(e){
       if(updateManual(manual().filter(m=>m.id!==e.id))){modal.close();render();toast(t("Personal entry deleted",'已删除个人记录'))}
     },'link danger'));
   }else box.append(credit());
-  if(e.verifiedAt&&!personal(e))actions.append(button(t('Replay on globe','地球回放'),()=>replayReset(e),'link'));
+  if(e.verifiedAt&&!personal(e)){
+    actions.append(button(t('Replay on globe','地球回放'),()=>replayReset(e),'link'));
+    if(postcardData(e,current))actions.append(button(t('Make postcard','制作明信片'),()=>postcard(e),'link'));
+  }
   box.append(actions);
   if(e.at)box.append(button(Date.parse(e.at)>Date.now()?t("Add to calendar · 10 min alert",'加入日历 · 提前 10 分钟提醒'):t("Export calendar event",'导出日历记录'),()=>exportEvent(e),'primary'));
 }
@@ -384,20 +388,15 @@ window.addEventListener('hashchange',()=>{
   sharedId=replayId(location.hash);
   checkReplayLink();
 });
-$('#copyReplay').onclick=async()=>{
-  const item=map?.shown();
-  if(!item?.replay||!/^x-\d{18,19}$/.test(item.id))return;
-  const url='https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/#replay-'+item.id.slice(2);
-  try{
-    await navigator.clipboard.writeText(url);
-    toast(t('Replay link copied','回放链接已复制'));
-  }catch{
-    const panel=open(t('Share this reset','分享本次重置'));
-    const field=node('input');field.value=url;field.readOnly=true;
-    field.setAttribute('aria-label',t('Replay link','回放链接'));
-    panel.append(field);field.select();
+function postcard(item){
+  const selected=map?.shown();
+  const event=item??(selected?.replay?selected:observations().at(-1));
+  if(!postcardData(event,current)){
+    toast(t('No timed observation available yet.','暂无精确的观测记录。'));return;
   }
-};
+  showPostcard({event,city:current,dateString,open,button,art:map?.art});
+}
+$('#copyReplay').onclick=()=>postcard(map?.shown());
 function replayReset(e){
   if(!map?.replay(e)){
     toast(t('No timed observation available yet.','暂无精确的观测记录。'));return;
@@ -407,7 +406,7 @@ function replayReset(e){
   if(rect.top<0||rect.bottom>innerHeight)$('#map').scrollIntoView({block:'center'});
   $('#replayTime').focus({preventScroll:true});
 }
-const insights=mountInsights({open,button,link,credit,details,dateString,weekday,replayReset});
+const insights=mountInsights({open,button,link,credit,details,dateString,weekday,replayReset,postcard});
 icons();updateDial();
 $('#close').onclick=()=>modal.close();
 modal.onclick=e=>{if(e.target===modal&&e.clientX>=0){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()}};

@@ -3,7 +3,7 @@ import { $, node, dayKey, hm, icon } from './ui.js';
 import { historyEntries, historyGrid } from './history.js';
 import {mountWeekly} from './comparison.js';
 
-export function mountInsights({open,button,link,credit,details,dateString,weekday,replayReset}){
+export function mountInsights({open,button,link,credit,details,dateString,weekday,replayReset,postcard}){
   const period=$('#period'),scroll=$('#heatScroll'),hint=$('#heatHint');
   let city,history,historyKey='';
 
@@ -14,7 +14,7 @@ export function mountInsights({open,button,link,credit,details,dateString,weekda
       const title=node('div','detailsTitle',exact?hm(e.verifiedAt,city.zone)+' · '+cityName(city):t("Archive date only",'仅有归档日期'));
       title.append(node('span','badge ok',exact?t("Observed",'已观测'):t("Archived",'归档')));
       const actions=node('div','actions');
-      if(exact)actions.append(button(t("Replay on globe",'地球回放'),()=>replayReset(e),'link'),button(t("Time details",'时间详情'),()=>details(e),'link'));
+      if(exact)actions.append(button(t("Replay on globe",'地球回放'),()=>replayReset(e),'link'),button(t("Time details",'时间详情'),()=>details(e),'link'),button(t('Make postcard','制作明信片'),()=>postcard(e),'link'));
       const tweet=link(t("Original post",'查看原推'),e.tweetUrl);
       tweet.insertAdjacentHTML('afterbegin',icon('x'));actions.append(tweet);
       box.append(title,node('p','detail',exact?
@@ -106,7 +106,7 @@ export function mountInsights({open,button,link,credit,details,dateString,weekda
     scroll.scrollLeft=scroll.scrollWidth;
   }
 
-  const weekly=mountWeekly({open,button,link,credit,dateString,replayReset});
+  const weekly=mountWeekly({open,button,link,credit,dateString,replayReset,postcard});
   let source;
   function update(data,current){
     source=data;city=current;

@@ -275,6 +275,7 @@ export function mountMap(land, cities, selectCity, current, event, history, deta
   size();
   return {
     replay,
+    art:globe.art,
     shown:()=>event,
     schedule(upcoming,observed){
       next=upcoming;history=observed;showEvent();

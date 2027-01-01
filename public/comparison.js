@@ -16,11 +16,12 @@ async function get(url){
 }
 
 // Cartoon copy is interactive guidance, never a quotation from X.
-function conversation(replayReset){
+function conversation(replayReset,postcard){
   let index=0,forecast;
   const render=()=>{
     const tips=[
       [t('Psst… want a peek at next week?','嘘……想提前看看下周吗？'),t('See forecast','看看预测'),'forecast'],
+      [t('Want a postcard from the last reset?','要一张上次重置的明信片吗？'),t('Make postcard','制作明信片'),'postcard'],
       [forecast?t('My guess? '+pct(forecast)+' for a reset next week.','我猜下周重置的概率是 '+pct(forecast)+'。'):t('The next forecast is on its way.','我在等新一周的数据。'),t('See the dates','查看日期'),'forecast'],
       [t('Where was it still yesterday? Rewind the globe.','重置时，哪里还在过昨天？'),t('Replay reset','地球回放'),'map'],
       [t('Red button, big dreams. I can only track resets!','按钮够红吧？我只负责追踪重置哦！'),t('Check posts','查看推文'),'timeline'],
@@ -30,8 +31,11 @@ function conversation(replayReset){
     const [line,label,target]=tips[index%tips.length];
     if($('#tiboLine').textContent!==line)$('#tiboLine').textContent=line;
     const action=$('#tiboAction');
-    action.textContent=label;action.href='#'+target;
-    action.onclick=target==='map'?e=>{e.preventDefault();replayReset()}:null;
+    action.textContent=label;action.href=target==='postcard'?'#map':'#'+target;
+    action.onclick=target==='map'||target==='postcard'?e=>{
+      e.preventDefault();
+      if(target==='map')replayReset();else postcard();
+    }:null;
     action.insertAdjacentHTML('beforeend',icon('right'));
   };
   $('#tiboTalk').onclick=$('#tiboMore').onclick=()=>{index++;render()};
@@ -41,7 +45,7 @@ function conversation(replayReset){
 
 export function mountWeekly(ui){
   const {open,link,credit,dateString}=ui;
-  const talk=conversation(ui.replayReset);
+  const talk=conversation(ui.replayReset,ui.postcard);
   let dataset,log,preview,feed,city,current,displayed='',loading=true;
   const when=time=>dateString(dayKey(time,city.zone))+' '+hm(time,city.zone);
   function adopt(value){

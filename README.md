@@ -18,9 +18,9 @@ For announcements with a Pacific date and no hour, **Compare dates** maps the fu
 
 ## [Replay a reset](https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/#replay-2138086935554113935)
 
-Choose **Replay** on the globe or open an observed history tile. The arrows step through measured resets. The globe uses the observation time for the sunlight, city labels and world tour. The red button on cartoon Tibo cycles through tips. The chain icon copies a link that contains only the public post ID. Viewers see their own selected time zone. Date-only records have no exact time to replay.
+Choose **Replay** on the globe or open an observed history tile. The arrows step through measured resets. The globe uses the observation time for the sunlight, city labels and world tour. The red button on cartoon Tibo cycles through tips. Choose **Share replay** to save a 1080 × 1350 postcard, use your phone’s native image share menu where supported, or copy a link. The image is rendered on your device and includes the selected city. The link contains only the public post ID. Viewers see their own selected time zone. Date-only records have no exact time to replay.
 
-点击「回放」或历史图中带观测时刻的记录，可在地球上回看过去的重置。左右箭头切换记录，点回放时间可查看原帖，链条图标可复制链接，关闭后回到当前预告。
+点击「回放」或历史图中带观测时刻的记录，可在地球上回看过去的重置。左右箭头切换记录，点回放时间可查看原帖，点击「分享回放」可保存 1080 × 1350 的明信片、复制链接或使用手机的图片分享菜单（需设备支持）。图片在本机生成，包含所选城市。链接只含公开推文编号，收件人可按自己的时区查看。关闭回放即可回到当前预告。
 
 ## [Next week’s forecast](https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/#forecast)
 

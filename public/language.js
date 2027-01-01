@@ -74,6 +74,7 @@ const labels={
   "Previous observation": "上一次观测",
   "Next observation": "下一次观测",
   "Observation details": "观测详情",
+  "Share replay": "分享回放",
   "Copy replay link": "复制回放链接",
   "Exit replay": "退出回放",
   "Another tip": "换一句",

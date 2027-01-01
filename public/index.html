@@ -21,6 +21,7 @@
   <title>Tibo Reset · Global reset clock</title>
   <link rel="stylesheet" href="/language.css">
   <link rel="stylesheet" href="/comparison.css">
+  <link rel="stylesheet" href="/postcard.css">
   <script type="module" src="/language.js"></script>
 </head>
 <body>
@@ -83,7 +84,7 @@
             <button id="olderReset" aria-label="Previous observation"><i data-icon="left"></i></button>
             <button id="replayTime" title="Observation details" aria-live="polite"></button>
             <button id="newerReset" aria-label="Next observation"><i data-icon="right"></i></button>
-            <button id="copyReplay" aria-label="Copy replay link" title="Copy replay link"><i data-icon="chain"></i></button>
+            <button id="copyReplay" aria-label="Share replay" title="Share replay" aria-haspopup="dialog"><i data-icon="share"></i></button>
             <button id="exitReplay" aria-label="Exit replay"><i data-icon="close"></i></button>
           </div>
           <button id="motion" aria-label="Play" title="Play the globe intro" hidden><i data-icon="play"></i>Play</button>
@@ -209,6 +210,6 @@
     </form>
   </template>
   <div id="toast" role="status"></div>
-  <script type="module" src="/app.js?v=13"></script>
+  <script type="module" src="/app.js?v=14"></script>
 </body>
 </html>
