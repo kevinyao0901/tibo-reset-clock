@@ -16,7 +16,10 @@ import {hm,dayKey} from '../public/ui.js';
 process.chdir(fileURLToPath(new URL('.',import.meta.url)));
 const art='../public/';
 GlobalFonts.registerFromPath(art+'inter.woff2','Inter');
-const canvas=createCanvas(1080,1920),g=canvas.getContext('2d');
+const wide=process.argv.includes('--wide');
+const W=wide?1920:1080,H=wide?1080:1920;
+const suffix=wide?'-wide':'';
+const canvas=createCanvas(W,H),g=canvas.getContext('2d');
 const shape=new Path2D();
 for(const ring of JSON.parse(readFileSync(art+'land.json'))){
   ring.forEach(([x,y],i)=>i?shape.lineTo(x,y):shape.moveTo(x,y));shape.closePath();
@@ -209,6 +212,9 @@ function convert(t,u){
   appear(u,.63,()=>{box(46,454,140,40,20,'#08192ced','#316494');txt('World tour',116,474,19,sky,600)});
   appear(u,.09,()=>{box(146,660,428,61,29,'#061831f5','#38649e');
     txt('@thsottiaux   ·   By 6 PM PST',360,690,24,white,590)});
+  zoneRows(u);
+}
+function zoneRows(u){
   cities.forEach((city,i)=>appear(u,.24+i*.39,()=>{
     const at=reset.at,y=782+i*97,active=i===2&&u>1.37,col=active?mint:sky;
     box(51,y-41,618,82,21,active?'#123f4b':slate,active?'#4daf9c':edge);
@@ -221,6 +227,9 @@ function convert(t,u){
 }
 function calendar(u){
   head('Save the date.','Get a reminder.',u);
+  dateGrid(u);dateResult(u);
+}
+function dateGrid(u){
   appear(u,.03,()=>{
     panel(358,409);
     txt('December 2026',84,415,29,white,690,left);
@@ -237,6 +246,8 @@ function calendar(u){
     }
   });
   tap(278,702,u-.63);
+}
+function dateResult(u){
   appear(u,.74,()=>{
     panel(789,242);
     label('Dec 30   /   Tokyo',87,834,23,white);
@@ -254,6 +265,9 @@ function calendar(u){
 }
 function replay(t,u){
   head('Rewind a reset.','Share the moment.',u);
+  resetGrid(u);postcardPreview(u);
+}
+function resetGrid(u){
   appear(u,.03,()=>{
     panel(338,315);
     txt('90 days',84,383,27,white,670,left);
@@ -269,6 +283,8 @@ function replay(t,u){
   });
   const x=93+Math.floor(history.cells.findIndex(c=>c.day==='2026-12-30')/7)*535/history.weeks;
   tap(x+15,484,u-.77);
+}
+function postcardPreview(u){
   appear(u,.50,()=>{
     box(49,685,622,366,30,'#0a1932ec',edge);
     const p=ease((u-.54)/.74);
@@ -284,6 +300,9 @@ function replay(t,u){
 }
 function odds(u){
   head('Another reset','next week?',u);
+  forecastDial(u);backtest(u);tip();
+}
+function forecastDial(u){
   appear(u,.03,()=>{
     panel(356,290);
     const chance=Math.round(forecast.p*100),v=ease((u-.18)/1.22);
@@ -296,6 +315,8 @@ function odds(u){
     label('2027  /  UTC',352,552,23,dim);
     label('At least one reset',352,592,23,sky);
   });
+}
+function backtest(u){
   appear(u,.62,()=>{
     panel(671,244);
     txt('Backtest',81,721,28,white,660,left);
@@ -312,6 +333,8 @@ function odds(u){
     label('Brier score   '+weeklyScore(weeks).toFixed(3),81,878,21,white);
     label('Lower is better',635,878,20,dim,right);
   });
+}
+function tip(){
   // The existing static help icon stays still, as it does in the product.
   g.drawImage(tips,57,931,175,175*138/200);
   box(235,945,428,95,26,'#112945','#376294');
@@ -320,6 +343,9 @@ function odds(u){
 }
 function alerts(u){
   head('Close the window.','Keep the alerts.',u);
+  alertOptions(u);alertPreview(u);
+}
+function alertOptions(u){
   appear(u,.01,()=>{
     panel(349,247);
     for(let i=0;i<2;i++){
@@ -331,6 +357,8 @@ function alerts(u){
     }
     line(87,472,631,472,edge);
   });
+}
+function alertPreview(u){
   appear(u,.67,()=>notice(642,0,'Tibo announced a Codex reset','Open for the latest details and local time.'));
   appear(u,1.63,()=>notice(790,1,'Codex reset observed','10:48 JST   ·   Timing varies by account.'));
   appear(u,2.12,()=>{
@@ -361,7 +389,145 @@ const subs=[
  [[0,'有新预告，或是重置完成'],[2.73,'都会提醒你。']],
  [[0,'扫码体验 Tibo Reset']]
 ];
+// The two edits share the timeline, voice, controls and data. Widescreen uses a
+// 1280 × 720 stage with individual panels laid out at their own focal points.
+function place(x,y,s,ox,oy,draw){
+  g.save();g.translate(x,y);g.scale(s,s);g.translate(-ox,-oy);draw();g.restore();
+}
+function wideSky(t){
+  g.fillStyle='#020614';g.fillRect(0,0,1280,720);
+  glow(936+110*cos(t*.64),369,707,'#104092d3');
+  glow(280+62*sin(t*.69),292,534,'#0a2f6755');
+  for(let i=1;i<830;i++){
+    const x=(i*127.51+t*(1+i%4))%1280,y=(i*1017.43+t*(1+i%3))%720;
+    g.globalAlpha=.21+.17*sin(i+t*1.7)+(i%29===0?.45:0);
+    circle(x,y,i%31===0?1.4:.79,i%5?white:cyan);
+  }
+  g.globalAlpha=1;
+}
+function wideBadge(t,i){
+  g.drawImage(icon,67,42,42,42);
+  txt('Tibo Reset',119,64,23,white,700,left);
+  const section=['OVERVIEW','WORLD CLOCK','CALENDAR','HISTORY','FORECAST','ALERTS'][i];
+  txt(section,947,65,15,sky,610,right);
+  for(let j=0;j<7;j++){
+    const x=967+j*36;
+    box(x,62,27,4,2,j<i?mint:'#345072');
+    if(j===i)box(x,62,Math.max(.01,27*clamp((t-cuts[i])/(cuts[i+1]-cuts[i]))),4,2,cyan);
+  }
+}
+function wideHead(u,a,b,y=190,size=55){
+  appear(u,-.17,()=>txt(a,72,y,size,white,760,left),22);
+  appear(u,-.04,()=>txt(b,72,y+size*1.18,size,cyan,760,left),22);
+}
+function worldIntro(t,poster){
+  const close=1-ease(t/1.55);
+  globe(t,957+140*close,365+90*close,253+191*close,poster?282:134+83*ease(t/3)+t*6);
+  const grad=g.createLinearGradient(450,0,779,0);
+  grad.addColorStop(0,'#03091a82');grad.addColorStop(1,'#03091a00');
+  g.fillStyle=grad;g.fillRect(0,0,800,720);
+  if(poster){
+    txt('别再刷 X 了！',72,212,72,white,760,left);
+    txt('Codex 重置，',72,311,76,cyan,760,left);
+    txt('让它提醒你',72,404,76,cyan,760,left);
+    label('Stop Refreshing X. Catch the Next Codex Reset.',76,516,23,white);
+    return;
+  }
+  txt('Stop refreshing X.',72,209,64,white,770,left);
+  appear(t,-.09,()=>txt('Catch the next',72,291,68,cyan,745,left));
+  appear(t,.016,()=>txt('Codex reset.',72,378,80,cyan,795,left));
+  place(351,508,.90,360,938,()=>appear(t,.54,()=>notice(874,0,'Tibo announced a Codex reset','@thsottiaux   /   Dec 29, 2026   ·   Replay')));
+}
+function zoneTour(t,u){
+  const p=smooth((u-.55)/2.42);
+  globe(t,957,365,253,235-108*p);
+  wideHead(u,'One deadline.','Three time zones.',160,56);
+  appear(u,.08,()=>label('@thsottiaux    /    By 6 PM PST    ·    Dec 29, 2026',76,297,22,dim));
+  place(335,466,.85,360,879,()=>zoneRows(u));
+  appear(u,.18,()=>{
+    const c=p>.51?2:0;
+    box(797,514,320,71,24,'#051327ee','#376eaf');
+    txt(cities[c].en,820,550,23,white,640,left);
+    txt(hm(reset.at,cities[c].zone),1095,550,32,mint,670,right);
+  });
+}
+function wideCalendar(u){
+  wideHead(u,'Save the date.','Get a reminder.',196,58);
+  place(340,447,.86,360,910,()=>dateResult(u));
+  place(927,363,.92,360,562,()=>dateGrid(u));
+}
+function wideReplay(u){
+  wideHead(u,'Rewind a reset.','Share the moment.',167,55);
+  place(350,447,.89,360,496,()=>resetGrid(u));
+  appear(u,.12,()=>{
+    const p=ease((u-.18)/.76);
+    g.save();g.translate(924,319);g.rotate(-.12+.12*p);g.scale(.78+.15*p,.78+.15*p);
+    glow(0,0,361,'#4b9aff77');
+    g.save();g.rotate(.085);box(-155,-193,348,435,19,'#0f2d57','#2e69ad');g.restore();
+    box(-174,-217,348,434,20,'#05101b','#74bcff');
+    g.beginPath();g.roundRect(-173,-216,346,432,20);g.clip();
+    g.drawImage(card,-173,-216,346,432);g.restore();
+  });
+  appear(u,.87,()=>chip(806,546,236,u>2.15?'✓  PNG ready':'Save postcard',u>2.15));
+  tap(968,568,u-2);
+}
+function wideOdds(u){
+  wideHead(u,'Another reset','next week?',181,60);
+  place(340,449,.857,360,501,()=>forecastDial(u));
+  place(921,318,.94,360,793,()=>backtest(u));
+  place(921,518,.94,360,992,tip);
+}
+function wideAlerts(u){
+  wideHead(u,'Close the window.','Keep the alerts.',204,54);
+  place(337,453,.85,360,472,()=>alertOptions(u));
+  appear(u,0,()=>label('BACKGROUND NOTIFICATIONS',673,160,17,sky));
+  place(939,391,.862,360,845,()=>alertPreview(u));
+}
+function wideEnd(t,u){
+  globe(t,620,1485+110*(1-ease(u/1.5)),939,100+u*16);
+  const shade=g.createLinearGradient(0,486,0,720);
+  shade.addColorStop(0,'#030a1a00');shade.addColorStop(1,'#020713b0');
+  g.fillStyle=shade;g.fillRect(0,486,1280,234);
+  g.drawImage(icon,108,150,79,79);
+  txt('Tibo Reset',104,303,93,white,795,left);
+  txt('Catch the next Codex reset.',109,391,38,cyan,650,left);
+  label('Android    /    Windows    /    Web',111,465,26,white);
+  label('English   ·   简体中文',111,511,21,dim);
+  box(789,134,344,344,22,white);
+  g.save();g.imageSmoothingEnabled=false;g.drawImage(qr,801,146,320,320);g.restore();
+  txt('Scan to get the app',961,521,28,white,650);
+}
+function widescreen(t,poster=false){
+  g.resetTransform();g.scale(1.5,1.5);
+  g.lineCap='round';g.globalAlpha=1;
+  const i=cuts.findIndex(v=>v>t)-1,u=t-cuts[i];
+  wideSky(t);
+  if(i===0)worldIntro(t,poster);
+  if(i===1)zoneTour(t,u);
+  if(i===2)wideCalendar(u);
+  if(i===3)wideReplay(u);
+  if(i===4)wideOdds(u);
+  if(i===5)wideAlerts(u);
+  if(i===6)wideEnd(t,u);
+  if(i<6)wideBadge(t,i);
+  if(!poster){
+    const caption=subs[i].filter(([at])=>at<=u).at(-1)[1];
+    g.font='600 27px "Inter","Microsoft YaHei"';
+    const w=g.measureText(caption).width+44;
+    box(640-w/2,616,w,53,22,'#030919ee','#294264');
+    txt(caption,640,643,27,white,600);
+  }
+  label(i===6?'Independent project   ·   Unofficial':'Data: codex-reset.com   /   Earth: NASA',72,659,14,dim);
+  if(i>1&&u<.25){
+    const v=clamp(u/.25),x=1430*v-75;
+    g.save();g.globalCompositeOperation='screen';
+    const band=g.createLinearGradient(x-492,0,x+74,0);
+    band.addColorStop(0,'#12295e00');band.addColorStop(.855,'#0d66ee7a');band.addColorStop(.875,'#7deaffc7');band.addColorStop(1,'#2171ff00');
+    g.fillStyle=band;g.globalAlpha=1-v*.88;g.fillRect(x-492,0,566,720);g.restore();
+  }
+}
 function reel(t){
+  if(wide)return widescreen(t);
   g.resetTransform();g.scale(1.5,1.5);
   g.lineCap='round';g.globalAlpha=1;
   const i=cuts.findIndex(v=>v>t)-1,u=t-cuts[i];
@@ -389,6 +555,7 @@ function reel(t){
   }
 }
 function poster(){
+  if(wide)return widescreen(2.38,true);
   reel(2.38);
   const grad=g.createLinearGradient(0,1000,0,1280);
   grad.addColorStop(0,'#03071400');grad.addColorStop(.25,'#061128');grad.addColorStop(1,'#030918');
@@ -398,18 +565,19 @@ function poster(){
   txt('Data: codex-reset.com   /   Earth: NASA',360,1211,17,dim,460);
 }
 if(process.argv.includes('--proof')){
-  const strip=createCanvas(4*288,2*512),ctx=strip.getContext('2d');
+  const w=wide?576:288,h=wide?324:512,cols=wide?2:4;
+  const strip=createCanvas(cols*w,8/cols*h),ctx=strip.getContext('2d');
   [2.4,5.7,10.2,13.9,18.3,22.9,26.5,-1].forEach((t,i)=>{
-    t<0?poster():reel(t);ctx.drawImage(canvas,(i%4)*288,Math.floor(i/4)*512,288,512);
+    t<0?poster():reel(t);ctx.drawImage(canvas,(i%cols)*w,Math.floor(i/cols)*h,w,h);
   });
-  writeFileSync('proof.jpg',strip.toBuffer('image/jpeg',94));
+  writeFileSync(wide?'.tmp/proof-wide.jpg':'proof.jpg',strip.toBuffer('image/jpeg',94));
 }else{
   const mix=process.env.TIBO_MIX||'.tmp/mix.wav';
   if(!existsSync(mix))throw Error('Set TIBO_MIX to the 28-second audio mix. See README.md.');
-  const p=spawn(ffmpeg.path,['-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgba','-s','1080x1920','-r','30','-i','pipe:0',
+  const p=spawn(ffmpeg.path,['-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgba','-s',W+'x'+H,'-r','30','-i','pipe:0',
     '-i',mix,'-map','0:v','-map','1:a','-c:a','aac','-b:a','192k','-ar','48000','-vcodec','libx264','-threads','5','-preset','veryfast',
     '-crf','19','-pix_fmt','yuv420p','-t','28','-metadata','title=Stop Refreshing X. Catch the Next Codex Reset.',
-    '-metadata:s:a:0','language=zho','-movflags','+faststart',art+'tibo-reset.mp4'],{stdio:['pipe','ignore','inherit'],windowsHide:true});
+    '-metadata:s:a:0','language=zho','-movflags','+faststart',art+'tibo-reset'+suffix+'.mp4'],{stdio:['pipe','ignore','inherit'],windowsHide:true});
   const finished=once(p,'exit');
   for(let f=0;f<840;f++){
     reel(f/30);
@@ -418,6 +586,6 @@ if(process.argv.includes('--proof')){
   }
   p.stdin.end();const [code]=await finished;
   if(code!==0)throw Error('Encoding failed');
-  poster();writeFileSync(art+'tibo-cover.jpg',canvas.toBuffer('image/jpeg',92));
-  console.log('Rendered 28 seconds of 1080 × 1920 video');
+  poster();writeFileSync(art+'tibo-cover'+suffix+'.jpg',canvas.toBuffer('image/jpeg',92));
+  console.log('Rendered 28 seconds of '+W+' × '+H+' video');
 }

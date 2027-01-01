@@ -13,10 +13,12 @@
   <meta property="og:title" content="Stop Refreshing X. Catch the Next Codex Reset.">
   <meta property="og:description" content="See when Tibo’s Codex resets land in your city. Replay past resets, check next week’s odds and get alerts on Android or Windows.">
   <meta property="og:url" content="https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/share.html">
-  <meta property="og:image" content="https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/tibo-cover.jpg">
+  <meta property="og:image" content="https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/tibo-cover-wide.jpg">
   <meta property="og:image:alt" content="Tibo Reset video cover">
-  <meta property="og:video" content="https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/tibo-reset.mp4">
+  <meta property="og:video" content="https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/tibo-reset-wide.mp4">
   <meta property="og:video:type" content="video/mp4">
+  <meta property="og:video:width" content="1920">
+  <meta property="og:video:height" content="1080">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -33,13 +35,17 @@
     </a>
   <button id="language" type="button" lang="mul" aria-label="Switch to Chinese">中文</button>
   </header>
-  <main>
+  <main class="wide">
     <div class="player">
-      <video controls playsinline preload="metadata" poster="/tibo-cover.jpg" aria-label="Tibo Reset demo with Mandarin narration and Chinese captions" aria-describedby="description">
-        <source src="/tibo-reset.mp4" type="video/mp4">
+      <video controls playsinline preload="none" poster="/tibo-cover-wide.jpg" aria-label="Tibo Reset demo with Mandarin narration and Chinese captions" aria-describedby="description">
+        <source src="/tibo-reset-wide.mp4" type="video/mp4">
         <track kind="captions" label="English" srclang="en" src="/tibo-reset.en.vtt">
-        <a href="/tibo-reset.mp4">Watch the video</a>
+        <a href="/tibo-reset-wide.mp4">Watch the video</a>
       </video>
+      <div class="formats" role="group" aria-label="Video format" hidden>
+        <button type="button" data-format="wide" aria-pressed="true">Landscape 16:9</button>
+        <button type="button" data-format="tall" aria-pressed="false">Portrait 9:16</button>
+      </div>
     </div>
     <section>
       <div class="eyebrow">Tibo Reset <span>Global reset clock</span></div>
@@ -55,7 +61,7 @@
         </button>
       </div>
       <input id="link" aria-label="Press and hold to copy the video page URL" readonly hidden>
-      <a class="download" href="/tibo-reset.mp4" download="Tibo-Reset.mp4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>Download video <span>28s · Mandarin · 1080p</span></a>
+      <a class="download" href="/tibo-reset-wide.mp4" download="Tibo-Reset-16x9.mp4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>Download video <span>28s · Mandarin · 1080p</span></a>
       <div class="apps">
         <a href="https://github.com/kevinyao0901/tibo-reset-clock/releases/download/v1.1.0/Tibo-Reset-1.1.0-Android.apk">Android APK ↗</a>
         <a href="https://github.com/kevinyao0901/tibo-reset-clock/releases/download/v1.1.0/Tibo-Reset-1.1.0-Windows-x64.zip">Windows ZIP ↗</a>

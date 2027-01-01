@@ -14,7 +14,7 @@ In the apps, select **Posts → Latest on X**. Your device fetches @thsottiaux�
 
 在 3D 地球上选择城市，查看 @thsottiaux 公告中的 Codex 重置时间，追踪镜像观测并导出手机日历。独立项目，与 OpenAI 无隶属关系。
 
-[打开网页版](https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/) · [重置历史和概率](https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/#history) · [28 秒中文宣传片](https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/share.html) · [下载 MP4](https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/tibo-reset.mp4)
+[打开网页版](https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/) · [重置历史和概率](https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/#history) · [28 秒中文宣传片](https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/share.html) · [横屏 MP4](https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/tibo-reset-wide.mp4) · [竖屏 MP4](https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/tibo-reset.mp4)
 
 <a href="https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/share.html"><img src="public/tibo-cover.jpg" alt="下一次 Codex 重置，你这里是几点？" width="285"></a>
 
@@ -96,7 +96,7 @@ node server.mjs
 
 ### [别再刷 X 了！Codex 重置，让它提醒你](https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/share.html?lang=zh)
 
-短片文件在 public/tibo-reset.mp4，1080 × 1920，30 fps，28 秒。采用原创 AI 普通话配音和配乐，提供中文字幕和可选英文字幕。影片使用 2026 年 12 月 30 日的历史观测记录和一份标明示例的旧预测。画面是功能演示，预告和实际观测时间可能不同。片尾二维码可打开分享和下载页面。地球影像由 NASA Earth Observatory 提供，见 [GEO.md](GEO.md)。
+[横屏版](https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/share.html?lang=zh&format=wide) 和 [竖屏版](https://tibo-reset-atlas.zg96ftnbm5.chatgpt.site/share.html?lang=zh&format=tall) 各有独立构图，均为 28 秒、30 fps。横屏文件为 public/tibo-reset-wide.mp4（1920 × 1080），竖屏为 public/tibo-reset.mp4（1080 × 1920）。在分享页切换画幅可保留播放进度，下载跟随所选版本。采用原创 AI 普通话配音和配乐，提供中文字幕和可选英文字幕。影片使用 2026 年 12 月 30 日的历史观测记录和一份标明示例的旧预测。画面是功能演示，预告和实际观测时间可能不同。片尾二维码可打开分享和下载页面。地球影像由 NASA Earth Observatory 提供，见 [GEO.md](GEO.md)。
 
 在安装了 Microsoft YaHei 字体的 Windows 开发环境中，执行下列命令可校验公开成片或重新渲染。重新渲染需自备与 promo/narration.json 匹配的 28 秒混音，原始录音与声音模型文件未公开。
 
@@ -104,8 +104,10 @@ node server.mjs
 Set-Location promo
 npm install --ignore-scripts
 node check.mjs
+node render.mjs --wide --proof
 node render.mjs --proof
 # To render with your own mix
 $env:TIBO_MIX = 'C:\Audio\mix.wav'
+node render.mjs --wide
 node render.mjs
 ```
