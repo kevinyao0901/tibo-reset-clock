@@ -21,7 +21,7 @@ for(const wide of [true,false]){
   execFileSync(ffmpeg.path,['-loglevel','error','-xerror','-i',file,'-f','null','-'],{windowsHide:true});
   console.log('Full decode OK · 28 s · '+width+' × '+height+' · 840 frames · H.264 / AAC');
 
-  for(const sec of [24.4,25.8,27.8]){
+  for(const sec of [25.1,26.4,27.8]){
     const bytes=execFileSync(ffmpeg.path,['-loglevel','error','-ss',String(sec),'-i',file,'-frames:v','1','-vf',crop,'-pix_fmt','rgba','-f','rawvideo','pipe:1'],{windowsHide:true,maxBuffer:2200000});
     const code=jsQR(new Uint8ClampedArray(bytes),width/2,height/2);
     assert.equal(code,null,'Unexpected code at '+sec+'s');

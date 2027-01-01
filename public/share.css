@@ -97,3 +97,10 @@ video::cue{color:#fff;background:#060a12ee;font-size:82%}
 @media(max-width:760px) and (orientation:landscape){main:not(.wide) .player{min-width:215px}}
 .stage{position:relative}
 #loading{position:absolute;left:50%;bottom:17%;transform:translateX(-50%);padding:7px 16px;border-radius:30px;color:#e1f4ff;background:#07172fee;border:1px solid #4372a4;white-space:nowrap;font-size:.88rem;pointer-events:none}
+.alertTiming{margin-top:12px;max-width:33rem}
+.alertTiming summary{color:#8dccff;font-size:.9rem;font-weight:550;cursor:pointer;min-height:34px;line-height:1.6;padding:6px 0}
+.alertTiming summary:hover{color:white}
+.alertTiming summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.alertTiming p{margin-top:.65em;line-height:1.65;font-size:.92rem;max-width:100%}
+.alertTiming p:first-of-type{color:#d1eeff}
+@media(max-width:920px){.alertTiming{max-width:42em}}

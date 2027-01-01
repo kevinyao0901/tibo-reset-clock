@@ -12,6 +12,14 @@ function check(name,data,expected,seen=[],ann=ago,obs=ago){
   cases.push(JSON.stringify({name,now,ann,obs,expected,seen,data:JSON.stringify(data)}));
 }
 check('announcement',announce,'a'+id);
+// Post age is measured from the X timestamp. Ten minutes is a delivery
+// goal, never a hold-off or a cut-off for a newly detected announcement.
+for(const seconds of [0,1,299,599,600,601,901]){
+  const freshId=String((BigInt(now-seconds*1000)-1288834974657n)<<22n);
+  check('first detection at '+seconds+' seconds',feed([],[tweet(freshId,'Codex limits will reset today by 6pm PST')]),'a'+freshId);
+}
+check('a local forecast alone is not an announcement',{...feed(),forecasts:[{at:new Date(now).toISOString(),p:.92}]},'');
+check('no second alert after a post has already been detected',feed([],[tweet(id,'Codex reset tomorrow')]),'',['a'+id]);
 check('repeat announcement',announce,'',['a'+id]);
 check('expired deadline without observation',announce,'',['a'+id]);
 check('confirmation after alert',confirmed,'c'+id,['a'+id]);

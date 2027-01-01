@@ -6,7 +6,7 @@ import {postcardData,paint} from '../public/postcard.js';
 import {weeklyReplay,weeklyScore} from '../lib/weekly.mjs';
 import {readFileSync,writeFileSync,existsSync,mkdirSync} from 'node:fs';
 import {once} from 'node:events';
-import {spawn} from 'node:child_process';
+import {spawn,execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import ffmpeg from '@ffmpeg-installer/ffmpeg';
 import {planet} from '../public/planet.js';
@@ -133,7 +133,10 @@ function globe(t,x,y,r,lon){
   }
 }
 
-const cuts=[0,3,7,11,15,19.5,24,28];
+const cuts=[0,3,7,11,15,19.5,24.7,28];
+// Show a delivery goal for the historical X post, never a measured notification time.
+const posted=Date.parse(reset.postedAt);
+const alertWindow='Posted '+hm(posted,tokyo.zone)+'   ·   Alert goal '+hm(posted+10*60000,tokyo.zone)+' JST';
 const left='left',right='right',slate='#0b1931f7',edge='#315074',sky='#85cbff';
 function label(s,x,y,size=20,color=dim,align=left){
   txt(s,x,y,size,color,520,align);
@@ -197,7 +200,7 @@ function hook(t){
   txt('Stop refreshing X.',360,208,62,white,760);
   appear(t,-.09,()=>txt('Catch the next',360,282,52,cyan,700));
   appear(t,.016,()=>txt('Codex reset.',360,350,66,cyan,795));
-  appear(t,.54,()=>notice(874,0,'Tibo announced a Codex reset','@thsottiaux   /   Dec 29, 2026   ·   Replay'));
+  appear(t,.54,()=>notice(874,0,'Tibo announced a Codex reset','@thsottiaux   ·   Dec 29, 2026   /   Replay'));
 }
 function convert(t,u){
   head('One deadline.','Three time zones.',u);
@@ -220,7 +223,7 @@ function zoneRows(u){
   tap(580,976,u-1.25);
 }
 function calendar(u){
-  head('Save the date.','Get a reminder.',u);
+  head('Save the date.','Compare times.',u);
   dateGrid(u);dateResult(u);
 }
 function dateGrid(u){
@@ -247,7 +250,7 @@ function dateResult(u){
     label('Dec 30   /   Tokyo',87,834,23,white);
     const saved=u>1.7;
     box(358,810,277,48,23,saved?'#174541':'#265fc9');
-    txt(saved?'✓  10 min alert set':'+  Add to calendar',496,834,21,saved?mint:white,620);
+    txt(saved?'✓  Event saved':'+  Add to calendar',496,834,21,saved?mint:white,620);
     line(85,877,635,877,edge);
     label('Deadline',188,917,21,sky,'center');
     txt(hm(reset.at,tokyo.zone),188,979,53,white,640);
@@ -336,7 +339,7 @@ function tip(){
   label('View results    ›    Export CSV',258,1011,19,sky);
 }
 function alerts(u){
-  head('Close the window.','Keep the alerts.',u);
+  head('From post to alert','10-minute target',u);
   alertOptions(u);alertPreview(u);
 }
 function alertOptions(u){
@@ -353,12 +356,12 @@ function alertOptions(u){
   });
 }
 function alertPreview(u){
-  appear(u,.67,()=>notice(642,0,'Tibo announced a Codex reset','Open for the latest details and local time.'));
-  appear(u,1.63,()=>notice(790,1,'Codex reset observed','10:48 JST   ·   Timing varies by account.'));
-  appear(u,2.12,()=>{
+  appear(u,.35,()=>notice(642,0,'Tibo announced a Codex reset',alertWindow));
+  appear(u,1.51,()=>notice(790,1,'Codex reset observed',hm(measured,tokyo.zone)+' JST   ·   Timing varies by account.'));
+  appear(u,1.14,()=>{
     chip(63,962,280,'Android   /   15 min',true);
     chip(365,962,292,'Windows tray   /   5 min',true);
-    txt('Check intervals  ·  Delivery may vary',360,1045,21,dim,490);
+    txt('Background checks   ·   Alerts can arrive later',360,1045,21,dim,490);
   });
 }
 // Animate the clock from icon.svg above a slowly turning horizon.
@@ -448,7 +451,7 @@ function worldIntro(t,poster){
   txt('Stop refreshing X.',72,209,64,white,770,left);
   appear(t,-.09,()=>txt('Catch the next',72,291,68,cyan,745,left));
   appear(t,.016,()=>txt('Codex reset.',72,378,80,cyan,795,left));
-  place(351,508,.90,360,938,()=>appear(t,.54,()=>notice(874,0,'Tibo announced a Codex reset','@thsottiaux   /   Dec 29, 2026   ·   Replay')));
+  place(351,508,.90,360,938,()=>appear(t,.54,()=>notice(874,0,'Tibo announced a Codex reset','@thsottiaux   ·   Dec 29, 2026   /   Replay')));
 }
 function zoneTour(t,u){
   const p=smooth((u-.55)/2.42);
@@ -464,7 +467,7 @@ function zoneTour(t,u){
   });
 }
 function wideCalendar(u){
-  wideHead(u,'Save the date.','Get a reminder.',196,58);
+  wideHead(u,'Save the date.','Compare times.',196,58);
   place(340,447,.86,360,910,()=>dateResult(u));
   place(927,363,.92,360,562,()=>dateGrid(u));
 }
@@ -490,9 +493,9 @@ function wideOdds(u){
   place(921,518,.94,360,992,tip);
 }
 function wideAlerts(u){
-  wideHead(u,'Close the window.','Keep the alerts.',204,54);
+  wideHead(u,'From post to alert','10-minute target',204,53);
   place(337,453,.85,360,472,()=>alertOptions(u));
-  appear(u,0,()=>label('BACKGROUND NOTIFICATIONS',673,160,17,sky));
+  appear(u,0,()=>label('BACKGROUND ALERTS    /    TOKYO EXAMPLE',673,160,17,sky));
   place(939,391,.862,360,845,()=>alertPreview(u));
 }
 function widescreen(t,poster=false){
@@ -570,10 +573,18 @@ if(process.argv.includes('--proof')){
   });
   writeFileSync(wide?'.tmp/proof-wide.jpg':'proof.jpg',strip.toBuffer('image/jpeg',94));
 }else{
-  const mix=process.env.TIBO_MIX||'.tmp/instrumental.wav';
+  let mix=process.env.TIBO_MIX||'.tmp/instrumental.wav';
+  let audioArgs=['-c:a','aac','-b:a','192k','-ar','48000'];
+  if(!process.env.TIBO_MIX&&!existsSync(mix)){
+    // The published cuts share the same score. Remux it without another lossy encode.
+    const existing=art+'tibo-reset'+suffix+'.mp4';
+    mix='.tmp/score'+suffix+'.m4a';
+    execFileSync(ffmpeg.path,['-loglevel','error','-y','-i',existing,'-map','0:a:0','-c:a','copy',mix],{windowsHide:true});
+    audioArgs=['-c:a','copy'];
+  }
   if(!existsSync(mix))throw Error('Set TIBO_MIX to the 28-second audio mix. See README.md.');
   const p=spawn(ffmpeg.path,['-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgba','-s',W+'x'+H,'-r','30','-i','pipe:0',
-    '-i',mix,'-map','0:v','-map','1:a','-c:a','aac','-b:a','192k','-ar','48000','-vcodec','libx264','-threads','5','-preset','veryfast',
+    '-i',mix,'-map','0:v','-map','1:a',...audioArgs,'-vcodec','libx264','-threads','5','-preset','veryfast',
     '-crf','19','-pix_fmt','yuv420p','-t','28','-metadata','title=Stop Refreshing X. Catch the Next Codex Reset.',
     '-metadata:s:a:0','language=zxx','-movflags','+faststart',art+'tibo-reset'+suffix+'.mp4'],{stdio:['pipe','ignore','inherit'],windowsHide:true});
   const finished=once(p,'exit');

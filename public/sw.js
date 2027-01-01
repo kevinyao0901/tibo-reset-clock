@@ -1,5 +1,5 @@
-const NAME='tibo-reset-v14-2';
-const FILES=['/','/index.html','/manifest.webmanifest','/app.js?v=14','/style.css?v=7','/ui.js','/postcard.js','/postcard.css','/date-window.js','/map.js','/globe.js','/sun.js','/planet.js','/reset.js','/earth-day.jpg','/earth-night.jpg','/data.js',
+const NAME='tibo-reset-v15-1';
+const FILES=['/','/index.html','/manifest.webmanifest','/app.js?v=15','/style.css?v=7','/ui.js','/postcard.js','/postcard.css','/date-window.js','/map.js','/globe.js','/sun.js','/planet.js','/reset.js','/earth-day.jpg','/earth-night.jpg','/data.js',
   '/insights.css','/history.js','/insights.js?v=14','/lib/weekly.mjs','/lib/performance.mjs',
   '/comparison.js','/comparison.css','/lib/signals.mjs','/tibo.png',
   '/performance.js','/performance.css','/language.js','/language.css','/weekly-log.json','/replay.json',

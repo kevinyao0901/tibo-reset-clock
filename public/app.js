@@ -294,7 +294,7 @@ function details(e){
     if(postcardData(e,current))actions.append(button(t('Make postcard','制作明信片'),()=>postcard(e),'link'));
   }
   box.append(actions);
-  if(e.at)box.append(button(Date.parse(e.at)>Date.now()?t("Add to calendar · 10 min alert",'加入日历 · 提前 10 分钟提醒'):t("Export calendar event",'导出日历记录'),()=>exportEvent(e),'primary'));
+  if(e.at)box.append(button(Date.parse(e.at)>Date.now()?t("Add to calendar · remind me 10 min before the event",'加入日历 · 日程开始前 10 分钟提醒'):t("Export calendar event",'导出日历记录'),()=>exportEvent(e),'primary'));
 }
 function exportEvent(e){
   const start=Date.parse(e.at);
@@ -366,6 +366,7 @@ function syncInfo(){
   if(date)box.append(node('p','subtle',(source.lastChecked?t("Last successful sync",'上次成功读取'):t("Bundled records updated",'内置记录更新于'))+' · '+when(date)+' · '+cityName(current)));
   if(source.fetchedAt)box.append(node('p','subtle',t("Mirror checked ",'镜像抓取于 ')+when(source.fetchedAt)+' · '+cityName(current)));
   box.append(node('p','detail',t("The tracker checks the mirror every five minutes while open and catches up when you return. Reports can arrive late. Only posts with a usable reset time and verified observations appear in the feed.",'页面打开时每 5 分钟检查一次，回到页面时补读镜像归档。镜像可能有延迟，仅展示能识别重置时间的推文和独立监测记录。')));
+  box.append(node('p','detail',t("With alerts enabled, Android and Windows notify you when they detect Tibo’s reset announcement. The goal is within 10 minutes of the post. Android background checks run about every 15 minutes and may take longer.",'开启提醒后，安卓和 Windows 应用一旦检测到 Tibo 的重置预告就会通知你，目标是在发帖后 10 分钟内送达。安卓后台约每 15 分钟检查一次，实际可能更晚。')));
   if(onDevice)box.append(button(t('Recent X posts on this device','本机最近的 X 动态'),postReader,'link'));
   box.append(credit());
   const b=button(t("Sync now",'立即同步'),refresh,'primary');box.append(b);

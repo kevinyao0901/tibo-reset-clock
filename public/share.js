@@ -48,7 +48,7 @@ function play(){
 }
 async function setCut(format,manual=false){
   const wide=format==='wide';
-  const file=wide?'/tibo-reset-wide.mp4?v=2':'/tibo-reset.mp4?v=2';
+  const file=wide?'/tibo-reset-wide.mp4?v=3':'/tibo-reset.mp4?v=3';
   main.classList.toggle('wide',wide);
   download.href=file;
   download.download=wide?'Tibo-Reset-16x9.mp4':'Tibo-Reset-9x16.mp4';
@@ -103,7 +103,7 @@ for(const scene of scenes)scene.onclick=()=>{
 };
 video.addEventListener('timeupdate',()=>{
   for(const [i,scene] of scenes.entries()){
-    const active=video.currentTime>=Number(scene.dataset.time)&&video.currentTime<Number(scenes[i+1]?.dataset.time??24);
+    const active=video.currentTime>=Number(scene.dataset.time)&&video.currentTime<Number(scenes[i+1]?.dataset.time??24.7);
     if(active)scene.setAttribute('aria-current','true');else scene.removeAttribute('aria-current');
   }
 });
